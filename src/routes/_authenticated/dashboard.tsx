@@ -101,9 +101,11 @@ function Dashboard() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setImporting(true)}><Plus /> Add a video</Button>
-          <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
-            {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
-          </Button>
+          {cat !== "all" && (
+            <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
+              {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
+            </Button>
+          )}
           <Button asChild variant="ink"><Link to="/ideas"><Sparkles /> Turn into ideas</Link></Button>
         </div>
       </div>
@@ -135,14 +137,20 @@ function Dashboard() {
       </p>
 
       {stats && (
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat icon={Clock} label="Typical length" value={formatDuration(stats.avgLen)} />
-          <Stat icon={Gauge} label="Average pace" value={`${stats.avgWpm} wpm`} />
+          <Stat icon={Gauge} label="Average pace" value={stats.avgWpm ? `${stats.avgWpm} wpm` : "—"} />
+          <Stat icon={RefreshCw} label="Fresh this week" value={`${stats.fresh} videos`} />
           <div className="rounded-3xl border bg-card p-5 shadow-card">
             <p className="text-sm text-muted-foreground">Winning styles</p>
             <div className="mt-2 flex flex-wrap gap-2">
               {Object.entries(stats.styles).map(([s, n]) => (
                 <span key={s} className="rounded-full bg-highlight px-3 py-1 text-sm font-semibold text-highlight-foreground">{s} ×{n}</span>
+              ))}
+            </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {Object.entries(stats.platforms).map(([p, n]) => (
+                <span key={p} className={cn("rounded-full px-3 py-1 text-xs font-semibold", PLATFORMS[p]?.className)}>{PLATFORMS[p]?.label ?? p} ×{n}</span>
               ))}
             </div>
           </div>
