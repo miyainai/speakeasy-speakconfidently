@@ -51,7 +51,6 @@
   --color-platform-tiktok: var(--platform-tiktok);
   --color-platform-youtube: var(--platform-youtube);
   --color-platform-instagram: var(--platform-instagram);
-  --color-platform-rednote: var(--platform-rednote);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -97,7 +96,6 @@
   --platform-tiktok: oklch(0.25 0.02 260);
   --platform-youtube: oklch(0.58 0.22 27);
   --platform-instagram: oklch(0.6 0.2 350);
-  --platform-rednote: oklch(0.6 0.22 20);
   --gradient-onair: linear-gradient(135deg, var(--primary), oklch(0.72 0.17 55));
   --shadow-card-value: 0 1px 0 oklch(0.2 0.02 40 / 0.04), 0 8px 24px -12px oklch(0.2 0.02 40 / 0.18);
   --shadow-pop-value: 4px 4px 0 var(--ink);
