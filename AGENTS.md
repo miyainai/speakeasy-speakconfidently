@@ -13,3 +13,4 @@
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) — session is in browser storage.
 - AI calls go through `src/lib/ai/gateway.server.ts`, called only from auth-protected server functions in `*.functions.ts` — keeps keys server-side.
 - Trend videos are stored in the `trend_videos` table with an `analysis` JSON column; scripts reference them via `source_video_ids` — so scripts can cite real examples.
+- Trend scraping lives in `src/lib/trends.server.ts` (Apify via connector gateway); the scheduled route under `src/routes/api/public/jobs/` refreshes the stalest topics — spreads scraping cost.
