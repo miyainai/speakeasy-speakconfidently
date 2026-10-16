@@ -51,6 +51,7 @@ export type Database = {
           display_name: string | null
           id: string
           onboarded: boolean
+          struggle: string | null
           topics: string[]
         }
         Insert: {
@@ -59,6 +60,7 @@ export type Database = {
           display_name?: string | null
           id: string
           onboarded?: boolean
+          struggle?: string | null
           topics?: string[]
         }
         Update: {
@@ -67,6 +69,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           onboarded?: boolean
+          struggle?: string | null
           topics?: string[]
         }
         Relationships: []
