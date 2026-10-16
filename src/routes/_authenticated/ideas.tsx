@@ -2,7 +2,9 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Star, Trash2, PenLine } from "lucide-react";
+import { Star, Trash2, PenLine, Sparkles, Loader2 } from "lucide-react";
+import { useServerFn } from "@tanstack/react-start";
+import { inspireIdeas } from "@/lib/ideas.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -35,6 +37,20 @@ function Ideas() {
   const [notes, setNotes] = useState("");
   const [category, setCategory] = useState(profile?.topics?.[0] ?? "career");
   const refresh = () => qc.invalidateQueries({ queryKey: ["ideas"] });
+  const inspire = useServerFn(inspireIdeas);
+  const [inspiring, setInspiring] = useState(false);
+  async function doInspire() {
+    setInspiring(true);
+    try {
+      const r = await inspire({ data: { category } });
+      toast.success(`${r.added} new ideas from what's trending`);
+      refresh();
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't get ideas");
+    } finally {
+      setInspiring(false);
+    }
+  }
 
   async function add(e: React.FormEvent) {
     e.preventDefault();
@@ -47,7 +63,12 @@ function Ideas() {
   return (
     <AppShell>
       <p className="text-sm font-semibold uppercase tracking-wider text-primary">Idea bank</p>
-      <h1 className="text-4xl font-extrabold">Things you could talk about</h1>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-4xl font-extrabold">Things you could talk about</h1>
+        <Button variant="pop" onClick={doInspire} disabled={inspiring}>
+          {inspiring ? <><Loader2 className="animate-spin" /> Reading the trends…</> : <><Sparkles /> Inspire me</>}
+        </Button>
+      </div>
 
       <form onSubmit={add} className="mt-6 rounded-3xl border-2 border-ink bg-card p-5 shadow-pop">
         <Input placeholder="e.g. What nobody tells you about your first job" value={title} onChange={(e) => setTitle(e.target.value)} className="text-base" />

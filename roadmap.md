@@ -4,5 +4,5 @@
 - [x] Teleprompter with webcam recording, speed/size/mirror
 - [x] Live trend scraping via Apify (TikTok/YouTube/Reels) + automatic refresh every 8h
 - [x] Add-a-video import (RedNote etc.)
-- [ ] "Inspire me" ideas from trends
+- [x] "Inspire me" ideas from trends
 - [ ] Demo polish
