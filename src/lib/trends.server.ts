@@ -130,13 +130,19 @@ function mapYouTube(x: any): Raw {
   };
 }
 
+// Reels have no transcript, so drop captions that are clearly not English.
+const NON_ENGLISH_HINTS = /\b(el|la|los|las|una|para|gratis|sin|más|está|assim|celular|muito|mais|você|uma|com|das|und|der|die|nicht|pour|les|des|avec)\b/i;
+
 async function scrapeInstagram(hashtag: string): Promise<Raw[]> {
   const items = await runActor("apify~instagram-hashtag-scraper", {
     hashtags: [hashtag],
     resultsType: "reels",
     resultsLimit: 10,
   });
-  return items.filter((x) => x.url && Number(x.videoDuration ?? 0) >= 30).map(mapInstagram);
+  return items
+    .filter((x) => x.url && Number(x.videoDuration ?? 0) >= 30)
+    .filter((x) => !NON_ENGLISH_HINTS.test(String(x.caption ?? "")))
+    .map(mapInstagram);
 }
 
 function mapInstagram(x: any): Raw {
@@ -193,7 +199,7 @@ export async function analyzeVideos(videos: Raw[], category: string, focus?: str
   if (!videos.length) return [];
   const instructions = `You analyse short-form talking-to-camera videos for creators learning to speak confidently.
 For each video, using its transcript (if any), caption, duration and stats, return ONLY a JSON array (no markdown) of objects:
-{"index": number, "talking": boolean (true only if it is likely one person talking to camera AND in English), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
+{"index": number, "talking": boolean (true only if it is likely one person talking to camera AND in English — set false for Spanish, Portuguese or any non-English caption/transcript), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
 Be concrete and quote short phrases from the transcript when available.`;
   const prompt = `Category: ${category}\n${focus ? `The creator especially wants to learn: ${focus}\nAddress this directly in "why".\n` : ""}\n` +
     videos
