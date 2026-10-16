@@ -15,6 +15,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedIdeasRouteImport } from './routes/_authenticated/ideas'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedTeleprompterRouteImport } from './routes/_authenticated/teleprompter'
 import { Route as AuthenticatedRecordScriptIdRouteImport } from './routes/_authenticated/record.$scriptId'
 import { Route as AuthenticatedStudioIndexRouteImport } from './routes/_authenticated/studio.index'
 import { Route as AuthenticatedStudioScriptIdRouteImport } from './routes/_authenticated/studio.$scriptId'
@@ -49,6 +50,12 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTeleprompterRoute =
+  AuthenticatedTeleprompterRouteImport.update({
+    id: '/teleprompter',
+    path: '/teleprompter',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRecordScriptIdRoute =
   AuthenticatedRecordScriptIdRouteImport.update({
     id: '/record/$scriptId',
@@ -80,6 +87,7 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/ideas': typeof AuthenticatedIdeasRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/teleprompter': typeof AuthenticatedTeleprompterRoute
   '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/studio/': typeof AuthenticatedStudioIndexRoute
@@ -91,6 +99,7 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/ideas': typeof AuthenticatedIdeasRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/teleprompter': typeof AuthenticatedTeleprompterRoute
   '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/studio': typeof AuthenticatedStudioIndexRoute
@@ -104,6 +113,7 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/ideas': typeof AuthenticatedIdeasRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/teleprompter': typeof AuthenticatedTeleprompterRoute
   '/_authenticated/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/_authenticated/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/_authenticated/studio/': typeof AuthenticatedStudioIndexRoute
@@ -117,6 +127,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/ideas'
     | '/onboarding'
+    | '/teleprompter'
     | '/record/$scriptId'
     | '/studio/$scriptId'
     | '/studio/'
@@ -128,6 +139,7 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/ideas'
     | '/onboarding'
+    | '/teleprompter'
     | '/record/$scriptId'
     | '/studio/$scriptId'
     | '/studio'
@@ -140,6 +152,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/ideas'
     | '/_authenticated/onboarding'
+    | '/_authenticated/teleprompter'
     | '/_authenticated/record/$scriptId'
     | '/_authenticated/studio/$scriptId'
     | '/_authenticated/studio/'
@@ -197,6 +210,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/teleprompter': {
+      id: '/_authenticated/teleprompter'
+      path: '/teleprompter'
+      fullPath: '/teleprompter'
+      preLoaderRoute: typeof AuthenticatedTeleprompterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/record/$scriptId': {
       id: '/_authenticated/record/$scriptId'
       path: '/record/$scriptId'
@@ -232,6 +252,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedIdeasRoute: typeof AuthenticatedIdeasRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedTeleprompterRoute: typeof AuthenticatedTeleprompterRoute
   AuthenticatedRecordScriptIdRoute: typeof AuthenticatedRecordScriptIdRoute
   AuthenticatedStudioScriptIdRoute: typeof AuthenticatedStudioScriptIdRoute
   AuthenticatedStudioIndexRoute: typeof AuthenticatedStudioIndexRoute
@@ -241,6 +262,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedIdeasRoute: AuthenticatedIdeasRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedTeleprompterRoute: AuthenticatedTeleprompterRoute,
   AuthenticatedRecordScriptIdRoute: AuthenticatedRecordScriptIdRoute,
   AuthenticatedStudioScriptIdRoute: AuthenticatedStudioScriptIdRoute,
   AuthenticatedStudioIndexRoute: AuthenticatedStudioIndexRoute,
