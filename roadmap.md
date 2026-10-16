@@ -13,3 +13,4 @@
 - [x] Guest mode: anonymous accounts, "Save my progress" upgrade
 - [x] Redesign landing hero — replaced AI-girl image with on-brand illustration
 - [ ] Demo polish
+- [x] Add a top-navigation Teleprompter entry with saved-script selection
