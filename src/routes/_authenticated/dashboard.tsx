@@ -67,7 +67,14 @@ function Dashboard() {
     }
   }
 
-  const list = useMemo(() => videos.filter((v) => v.category === cat), [videos, cat]);
+  const [weekOnly, setWeekOnly] = useState(false);
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const list = useMemo(() => {
+    let l = cat === "all" ? videos : videos.filter((v) => v.category === cat);
+    if (weekOnly) l = l.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo);
+    return l.slice(0, 100);
+  }, [videos, cat, weekOnly, weekAgo]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
@@ -76,8 +83,11 @@ function Dashboard() {
     const avgLen = Math.round(list.reduce((s, v) => s + v.duration_seconds, 0) / list.length);
     const styles: Record<string, number> = {};
     list.forEach((v) => v.style && (styles[v.style] = (styles[v.style] ?? 0) + 1));
-    return { avgWpm, avgLen, styles };
-  }, [list]);
+    const platforms: Record<string, number> = {};
+    list.forEach((v) => (platforms[v.platform] = (platforms[v.platform] ?? 0) + 1));
+    const fresh = list.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo).length;
+    return { avgWpm, avgLen, styles, platforms, fresh };
+  }, [list, weekAgo]);
 
   const mine = profile?.topics ?? [];
   const ordered = [...CATEGORIES].sort((x, y) => Number(mine.includes(y.id)) - Number(mine.includes(x.id)));
@@ -99,6 +109,11 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        <button onClick={() => setCat("all")}
+          className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
+            cat === "all" ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-ink")}>
+          🌍 All topics
+        </button>
         {ordered.map((c) => (
           <button key={c.id} onClick={() => setCat(c.id)}
             className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
@@ -106,10 +121,17 @@ function Dashboard() {
             {c.emoji} {c.label}{mine.includes(c.id) && cat !== c.id ? " •" : ""}
           </button>
         ))}
+        <button onClick={() => setWeekOnly((w) => !w)}
+          className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
+            weekOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-ink")}>
+          🔥 Last 7 days
+        </button>
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        {lastRefresh ? `Live data last pulled ${new Date(lastRefresh).toLocaleString()} · updates automatically every day` : "Showing starter examples — hit “Pull latest” for live videos."}
+        {cat !== "all" && lastRefresh
+          ? `Live data last pulled ${new Date(lastRefresh).toLocaleString()} · refreshes automatically every week`
+          : `Top ${list.length} talking videos${weekOnly ? " from the last 7 days" : ""} · collected once, reused for everyone · hit “Pull latest” for fresh videos.`}
       </p>
 
       {stats && (
