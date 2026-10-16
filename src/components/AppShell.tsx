@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState, type ReactNode } from "react";
-import { LayoutDashboard, Lightbulb, PenLine, LogOut, Save } from "lucide-react";
+import { LayoutDashboard, Lightbulb, PenLine, LogOut, Save, ScrollText } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ const NAV = [
   { to: "/dashboard", label: "Trends", icon: LayoutDashboard },
   { to: "/ideas", label: "Idea bank", icon: Lightbulb },
   { to: "/studio", label: "Script studio", icon: PenLine },
+  { to: "/teleprompter", label: "Teleprompter", icon: ScrollText },
 ] as const;
 
 export function Logo() {
@@ -74,9 +75,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-6xl items-center gap-6 px-4">
+        <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:gap-x-6">
           <Logo />
-          <nav className="flex flex-1 items-center gap-1">
+            <nav className="flex flex-1 items-center gap-1">
             {NAV.map((n) => (
               <Link
                 key={n.to}
