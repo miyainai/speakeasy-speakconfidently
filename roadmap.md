@@ -10,4 +10,6 @@
 - [x] Analytics dashboard: ranked top-100 list, last-7-days filter, style/platform breakdowns
 - [ ] One big seed scrape across all topics (run once to stock the top-100)
 - [ ] Verify transcript import end-to-end — waiting for user-provided talking-video links
+- [x] Guest mode: anonymous accounts, "Save my progress" upgrade
+- [x] Redesign landing hero — replaced AI-girl image with on-brand illustration
 - [ ] Demo polish

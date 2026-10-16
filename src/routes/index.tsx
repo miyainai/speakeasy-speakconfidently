@@ -1,6 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowRight, BarChart3, Lightbulb, PenLine, Video } from "lucide-react";
+import { toast } from "sonner";
 import hero from "@/assets/hero.jpg";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/AppShell";
 
@@ -26,6 +29,27 @@ const STEPS = [
 ];
 
 function Index() {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+
+  // Guests get a silent temporary account so their practice and saved work
+  // live on the backend from the first click — no sign-up wall.
+  async function startPracticing() {
+    setBusy(true);
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+    const { error } = await supabase.auth.signInAnonymously();
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    navigate({ to: "/onboarding" });
+  }
+
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
@@ -46,15 +70,16 @@ function Index() {
           <p className="mt-6 max-w-lg text-lg text-muted-foreground">
             Speakeasy is a studio for 2–4 minute talking videos. It shows you what's working right now, hands you something worth saying, and walks you all the way to "record".
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="pop" size="lg">
-              <Link to="/auth">Start creating <ArrowRight /></Link>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button variant="pop" size="lg" onClick={startPracticing} disabled={busy}>
+              {busy ? "Setting up…" : "Start practicing"} <ArrowRight />
             </Button>
+            <p className="text-sm text-muted-foreground">No sign-up needed — your work is saved either way.</p>
           </div>
         </div>
         <div className="relative">
           <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-highlight" />
-          <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1200} height={1408} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
+          <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1024} height={1216} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
           <div className="absolute -bottom-5 left-6 rounded-2xl border-2 border-ink bg-card px-4 py-3 shadow-pop">
             <p className="text-xs text-muted-foreground">Your pace</p>
             <p className="font-display text-2xl font-bold">162 wpm ✓</p>
