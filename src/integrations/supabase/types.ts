@@ -75,9 +75,11 @@ export type Database = {
         Row: {
           body: string
           created_at: string
+          edit_cues: Json
           id: string
           idea_id: string | null
           length_minutes: number
+          source_video_ids: string[]
           style: string | null
           title: string
           tone: string | null
@@ -87,9 +89,11 @@ export type Database = {
         Insert: {
           body?: string
           created_at?: string
+          edit_cues?: Json
           id?: string
           idea_id?: string | null
           length_minutes?: number
+          source_video_ids?: string[]
           style?: string | null
           title: string
           tone?: string | null
@@ -99,9 +103,11 @@ export type Database = {
         Update: {
           body?: string
           created_at?: string
+          edit_cues?: Json
           id?: string
           idea_id?: string | null
           length_minutes?: number
+          source_video_ids?: string[]
           style?: string | null
           title?: string
           tone?: string | null

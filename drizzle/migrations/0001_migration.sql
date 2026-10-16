@@ -1,0 +1,1 @@
+ALTER TABLE public.scripts ADD COLUMN edit_cues jsonb NOT NULL DEFAULT '[]'::jsonb, ADD COLUMN source_video_ids uuid[] NOT NULL DEFAULT '{}';
