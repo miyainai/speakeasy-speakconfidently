@@ -89,12 +89,41 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
+          {isGuest && (
+            <Button variant="pop" size="sm" onClick={() => setClaimOpen(true)}>
+              <Save /> <span className="hidden sm:inline">Save my progress</span>
+            </Button>
+          )}
           <Button variant="ghost" size="sm" onClick={signOut}>
             <LogOut /> <span className="hidden sm:inline">Sign out</span>
           </Button>
         </div>
       </header>
       <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+
+      <Dialog open={claimOpen} onOpenChange={setClaimOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Save your progress</DialogTitle>
+            <DialogDescription>
+              You're practicing as a guest. Add an email and password to keep your scripts, ideas and recordings tied to you — everything you've done carries over.
+            </DialogDescription>
+          </DialogHeader>
+          <form onSubmit={claimAccount} className="space-y-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="claim-email">Email</Label>
+              <Input id="claim-email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="claim-password">Password</Label>
+              <Input id="claim-password" type="password" required minLength={6} value={password} onChange={(e) => setPassword(e.target.value)} />
+            </div>
+            <Button type="submit" className="w-full" disabled={busy}>
+              {busy ? "Saving…" : "Keep my work"}
+            </Button>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
