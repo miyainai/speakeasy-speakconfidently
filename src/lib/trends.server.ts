@@ -1,4 +1,5 @@
 import { generateTextStreamed } from "@/lib/ai/gateway.server";
+import { readTikTokWithFallback } from "@/lib/tiktok-direct.server";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/apify/acts";
 
@@ -34,7 +35,7 @@ function headers() {
   };
 }
 
-async function runActor(actor: string, input: unknown): Promise<any[]> {
+async function runActor(actor: string, input: unknown, strict = false): Promise<any[]> {
   const res = await fetch(`${GATEWAY}/${actor}/run-sync-get-dataset-items?timeout=240`, {
     method: "POST",
     headers: headers(),
@@ -43,6 +44,7 @@ async function runActor(actor: string, input: unknown): Promise<any[]> {
   if (!res.ok) {
     const body = await res.text();
     console.error(`Apify ${actor} failed [${res.status}]: ${body.slice(0, 500)}`);
+    if (strict) throw new Error(`Video details could not be fetched (Apify ${res.status}): ${body.slice(0, 500)}`);
     return [];
   }
   const data = await res.json();
@@ -153,11 +155,13 @@ function mapInstagram(x: any): Raw {
 
 /** Fetch one video's details (stats, caption, subtitles) from its link. RedNote is not supported. */
 export async function scrapeOne(platform: string, url: string): Promise<Raw | null> {
-  try {
-    if (platform === "tiktok") {
-      const [x] = await runActor("clockworks~tiktok-scraper", { postURLs: [url], shouldDownloadSubtitles: true, resultsPerPage: 1 });
+  if (platform === "tiktok") {
+    return readTikTokWithFallback(url, async () => {
+      const [x] = await runActor("clockworks~tiktok-scraper", { postURLs: [url], shouldDownloadSubtitles: true, resultsPerPage: 1 }, true);
       return x ? await mapTikTok(x) : null;
-    }
+    });
+  }
+  try {
     if (platform === "youtube") {
       const [x] = await runActor("streamers~youtube-scraper", { startUrls: [{ url }], maxResults: 1, downloadSubtitles: true, subtitlesLanguage: "en", subtitlesFormat: "plaintext" });
       return x?.url ? mapYouTube(x) : null;
