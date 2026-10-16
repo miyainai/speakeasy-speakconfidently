@@ -69,10 +69,13 @@ async function scrapeTikTok(query: string): Promise<Raw[]> {
     searchSection: "/video",
     shouldDownloadSubtitles: true,
   });
-  const out = await Promise.all(
-    items.map(async (x): Promise<Raw | null> => {
+  const out = await Promise.all(items.map((x) => mapTikTok(x, 45)));
+  return out.filter((x): x is Raw => !!x);
+}
+
+async function mapTikTok(x: any, minDur = 0): Promise<Raw | null> {
       const dur = x.videoMeta?.duration ?? 0;
-      if (!x.webVideoUrl || dur < 45) return null;
+      if (!x.webVideoUrl || dur < minDur) return null;
       let transcript = "";
       const link = (x.videoMeta?.subtitleLinks ?? []).find((s: any) => String(s.language).startsWith("eng")) ?? x.videoMeta?.subtitleLinks?.[0];
       if (link?.downloadLink) {
@@ -94,9 +97,6 @@ async function scrapeTikTok(query: string): Promise<Raw[]> {
         caption: String(x.text ?? ""),
         transcript,
       };
-    }),
-  );
-  return out.filter((x): x is Raw => !!x);
 }
 
 async function scrapeYouTube(query: string): Promise<Raw[]> {
@@ -111,9 +111,11 @@ async function scrapeYouTube(query: string): Promise<Raw[]> {
     videoType: "video",
     lengthFilter: "under4",
   });
-  return items
-    .filter((x) => x.url)
-    .map((x) => ({
+  return items.filter((x) => x.url).map(mapYouTube);
+}
+
+function mapYouTube(x: any): Raw {
+  return {
       platform: "youtube",
       title: String(x.title ?? "YouTube video").slice(0, 160),
       creator: x.channelName ?? null,
@@ -123,7 +125,7 @@ async function scrapeYouTube(query: string): Promise<Raw[]> {
       duration_seconds: hmsToSeconds(String(x.duration ?? "0")),
       caption: String(x.text ?? ""),
       transcript: String(x.subtitles?.[0]?.plaintext ?? "").replace(/\s+/g, " "),
-    }));
+  };
 }
 
 async function scrapeInstagram(hashtag: string): Promise<Raw[]> {
@@ -132,9 +134,11 @@ async function scrapeInstagram(hashtag: string): Promise<Raw[]> {
     resultsType: "reels",
     resultsLimit: 10,
   });
-  return items
-    .filter((x) => x.url && Number(x.videoDuration ?? 0) >= 30)
-    .map((x) => ({
+  return items.filter((x) => x.url && Number(x.videoDuration ?? 0) >= 30).map(mapInstagram);
+}
+
+function mapInstagram(x: any): Raw {
+  return {
       platform: "instagram",
       title: String(x.caption ?? "").split("\n")[0]!.slice(0, 160) || "Instagram reel",
       creator: x.ownerUsername ? `@${x.ownerUsername}` : null,
@@ -144,7 +148,28 @@ async function scrapeInstagram(hashtag: string): Promise<Raw[]> {
       duration_seconds: Math.round(Number(x.videoDuration ?? 0)),
       caption: String(x.caption ?? ""),
       transcript: "",
-    }));
+  };
+}
+
+/** Fetch one video's details (stats, caption, subtitles) from its link. RedNote is not supported. */
+export async function scrapeOne(platform: string, url: string): Promise<Raw | null> {
+  try {
+    if (platform === "tiktok") {
+      const [x] = await runActor("clockworks~tiktok-scraper", { postURLs: [url], shouldDownloadSubtitles: true, resultsPerPage: 1 });
+      return x ? await mapTikTok(x) : null;
+    }
+    if (platform === "youtube") {
+      const [x] = await runActor("streamers~youtube-scraper", { startUrls: [{ url }], maxResults: 1, downloadSubtitles: true, subtitlesLanguage: "en", subtitlesFormat: "plaintext" });
+      return x?.url ? mapYouTube(x) : null;
+    }
+    if (platform === "instagram") {
+      const [x] = await runActor("apify~instagram-scraper", { directUrls: [url], resultsType: "posts", resultsLimit: 1 });
+      return x?.url ? mapInstagram(x) : null;
+    }
+  } catch (e) {
+    console.error("scrapeOne failed", e);
+  }
+  return null;
 }
 
 type Analysis = {
@@ -160,13 +185,13 @@ type Analysis = {
   talking: boolean;
 };
 
-export async function analyzeVideos(videos: Raw[], category: string): Promise<(Analysis | undefined)[]> {
+export async function analyzeVideos(videos: Raw[], category: string, focus?: string): Promise<(Analysis | undefined)[]> {
   if (!videos.length) return [];
   const instructions = `You analyse short-form talking-to-camera videos for creators learning to speak confidently.
 For each video, using its transcript (if any), caption, duration and stats, return ONLY a JSON array (no markdown) of objects:
 {"index": number, "talking": boolean (true only if it is likely one person talking to camera AND in English), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
 Be concrete and quote short phrases from the transcript when available.`;
-  const prompt = `Category: ${category}\n\n` +
+  const prompt = `Category: ${category}\n${focus ? `The creator especially wants to learn: ${focus}\nAddress this directly in "why".\n` : ""}\n` +
     videos
       .map((v, i) => `#${i} [${v.platform}] ${v.duration_seconds}s, ${v.views} views, ${v.likes} likes\nCaption: ${v.caption.slice(0, 400)}\nTranscript: ${v.transcript.slice(0, 2500) || "(none)"}`)
       .join("\n\n");
