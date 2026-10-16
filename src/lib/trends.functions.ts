@@ -19,38 +19,54 @@ export const importVideo = createServerFn({ method: "POST" })
         url: z.string().url().max(500),
         category: z.string().max(40),
         platform: z.enum(["rednote", "tiktok", "youtube", "instagram"]),
-        title: z.string().min(2).max(200),
-        transcript: z.string().min(20).max(8000),
-        views: z.number().int().min(0).max(1e11),
-        likes: z.number().int().min(0).max(1e11),
-        durationSeconds: z.number().int().min(10).max(900),
+        title: z.string().max(200).optional().default(""),
+        transcript: z.string().max(8000).optional().default(""),
+        views: z.number().int().min(0).max(1e11).optional(),
+        likes: z.number().int().min(0).max(1e11).optional(),
+        durationSeconds: z.number().int().min(0).max(900).optional(),
+        note: z.string().max(1000).optional().default(""),
       })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { analyzeVideos } = await import("@/lib/trends.server");
-    const [a] = await analyzeVideos(
-      [{ platform: data.platform, title: data.title, creator: null, url: data.url, views: data.views, likes: data.likes, duration_seconds: data.durationSeconds, caption: data.title, transcript: data.transcript }],
-      data.category,
-    );
+    const { analyzeVideos, scrapeOne } = await import("@/lib/trends.server");
+    const scraped = await scrapeOne(data.platform, data.url);
+    const v = {
+      platform: data.platform,
+      title: data.title || scraped?.title || "",
+      creator: scraped?.creator ?? null,
+      url: data.url,
+      views: data.views ?? scraped?.views ?? 0,
+      likes: data.likes ?? scraped?.likes ?? 0,
+      duration_seconds: data.durationSeconds || scraped?.duration_seconds || 120,
+      caption: scraped?.caption || data.title,
+      transcript: data.transcript || scraped?.transcript || "",
+    };
+    if (!v.title && !v.caption && !v.transcript) {
+      throw new Error("We couldn't read this video automatically. Please add a title or paste what they say.");
+    }
+    if (!v.title) v.title = (v.caption || v.transcript).split("\n")[0]!.slice(0, 160);
+    const [a] = await analyzeVideos([v], data.category, data.note || undefined);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("trend_videos").upsert(
       {
-        platform: data.platform,
+        platform: v.platform,
         category: data.category,
-        title: data.title,
-        url: data.url,
-        views: data.views,
-        likes: data.likes,
-        duration_seconds: data.durationSeconds,
+        title: v.title,
+        creator: v.creator,
+        url: v.url,
+        views: v.views,
+        likes: v.likes,
+        duration_seconds: v.duration_seconds,
         style: a?.style ?? null,
         source: "imported",
-        transcript: data.transcript,
+        caption: v.caption || null,
+        transcript: v.transcript || null,
         added_by: context.userId,
-        analysis: a ? { hook: a.hook, structure: a.structure, wpm: a.wpm ?? undefined, breaks: a.breaks, phrasing: a.phrasing, effects: a.effects, why: a.why } : {},
+        analysis: a ? { hook: a.hook, structure: a.structure, wpm: a.wpm ?? undefined, breaks: a.breaks, phrasing: a.phrasing, effects: a.effects, why: a.why, ...(data.note ? { note: data.note } : {}) } : {},
       },
       { onConflict: "url" },
     );
     if (error) throw new Error(error.message);
-    return { ok: true };
+    return { ok: true, autoFilled: !!scraped };
   });
