@@ -35,12 +35,40 @@ export function Logo() {
 export function AppShell({ children }: { children: ReactNode }) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const [isGuest, setIsGuest] = useState(false);
+  const [claimOpen, setClaimOpen] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    supabase.auth.getUser().then(({ data }) => setIsGuest(!!data.user?.is_anonymous));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => {
+      setIsGuest(!!session?.user?.is_anonymous);
+    });
+    return () => data.subscription.unsubscribe();
+  }, []);
 
   async function signOut() {
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();
     navigate({ to: "/auth", replace: true });
+  }
+
+  // Guests keep all their work; claiming attaches a real email/password to
+  // the same account so nothing is lost.
+  async function claimAccount(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    const { error } = await supabase.auth.updateUser({ email, password });
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    toast.success("Check your email to confirm — your progress is safe either way.");
+    setClaimOpen(false);
   }
 
   return (
