@@ -1,6 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { ArrowRight, BarChart3, Lightbulb, PenLine, Video } from "lucide-react";
+import { toast } from "sonner";
 import hero from "@/assets/hero.jpg";
+import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/AppShell";
 
@@ -26,6 +29,27 @@ const STEPS = [
 ];
 
 function Index() {
+  const navigate = useNavigate();
+  const [busy, setBusy] = useState(false);
+
+  // Guests get a silent temporary account so their practice and saved work
+  // live on the backend from the first click — no sign-up wall.
+  async function startPracticing() {
+    setBusy(true);
+    const { data } = await supabase.auth.getSession();
+    if (data.session) {
+      navigate({ to: "/dashboard" });
+      return;
+    }
+    const { error } = await supabase.auth.signInAnonymously();
+    setBusy(false);
+    if (error) {
+      toast.error(error.message);
+      return;
+    }
+    navigate({ to: "/onboarding" });
+  }
+
   return (
     <div className="min-h-screen">
       <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
