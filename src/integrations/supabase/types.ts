@@ -14,7 +14,150 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ideas: {
+        Row: {
+          category: string | null
+          created_at: string
+          id: string
+          notes: string | null
+          starred: boolean
+          title: string
+          user_id: string
+        }
+        Insert: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          starred?: boolean
+          title: string
+          user_id: string
+        }
+        Update: {
+          category?: string | null
+          created_at?: string
+          id?: string
+          notes?: string | null
+          starred?: boolean
+          title?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      profiles: {
+        Row: {
+          comfort_level: number
+          created_at: string
+          display_name: string | null
+          id: string
+          onboarded: boolean
+          topics: string[]
+        }
+        Insert: {
+          comfort_level?: number
+          created_at?: string
+          display_name?: string | null
+          id: string
+          onboarded?: boolean
+          topics?: string[]
+        }
+        Update: {
+          comfort_level?: number
+          created_at?: string
+          display_name?: string | null
+          id?: string
+          onboarded?: boolean
+          topics?: string[]
+        }
+        Relationships: []
+      }
+      scripts: {
+        Row: {
+          body: string
+          created_at: string
+          id: string
+          idea_id: string | null
+          length_minutes: number
+          style: string | null
+          title: string
+          tone: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          body?: string
+          created_at?: string
+          id?: string
+          idea_id?: string | null
+          length_minutes?: number
+          style?: string | null
+          title: string
+          tone?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: string
+          idea_id?: string | null
+          length_minutes?: number
+          style?: string | null
+          title?: string
+          tone?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      trend_videos: {
+        Row: {
+          analysis: Json
+          category: string
+          creator: string | null
+          duration_seconds: number
+          fetched_at: string
+          id: string
+          likes: number
+          platform: string
+          source: string
+          style: string | null
+          title: string
+          url: string | null
+          views: number
+        }
+        Insert: {
+          analysis?: Json
+          category: string
+          creator?: string | null
+          duration_seconds?: number
+          fetched_at?: string
+          id?: string
+          likes?: number
+          platform: string
+          source?: string
+          style?: string | null
+          title: string
+          url?: string | null
+          views?: number
+        }
+        Update: {
+          analysis?: Json
+          category?: string
+          creator?: string | null
+          duration_seconds?: number
+          fetched_at?: string
+          id?: string
+          likes?: number
+          platform?: string
+          source?: string
+          style?: string | null
+          title?: string
+          url?: string | null
+          views?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
