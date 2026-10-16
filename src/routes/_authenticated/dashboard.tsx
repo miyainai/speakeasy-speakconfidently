@@ -158,12 +158,13 @@ function Dashboard() {
       )}
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {list.map((v) => {
+        {list.map((v, i) => {
           const a = v.analysis as VideoAnalysis;
           const p = PLATFORMS[v.platform];
           return (
             <button key={v.id} onClick={() => setOpen(v)} className="rounded-3xl border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-ink">
               <div className="flex items-center gap-2">
+                <span className="font-display text-lg font-extrabold text-primary">#{i + 1}</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", p?.className)}>{p?.label ?? v.platform}</span>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{v.style}</span>
                 <span className="ml-auto text-xs text-muted-foreground">{v.source === "starter" ? "starter example" : v.source === "imported" ? "added by creator" : v.creator}</span>
