@@ -13,6 +13,8 @@ import { scriptQuery, trendsQuery } from "@/lib/queries";
 export const Route = createFileRoute("/_authenticated/studio/$scriptId")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Edit script — Speakeasy" },
       { name: "description", content: "Polish your script and get edit prompts." },
       { property: "og:title", content: "Edit script — Speakeasy" },

@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/studio/")({
   validateSearch: z.object({ idea: z.string().optional() }),
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Script studio — Speakeasy" },
       { name: "description", content: "Turn an idea into a talking-video script." },
       { property: "og:title", content: "Script studio — Speakeasy" },
