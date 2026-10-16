@@ -15,6 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedIdeasRouteImport } from './routes/_authenticated/ideas'
 import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authenticated/onboarding'
+import { Route as AuthenticatedRecordScriptIdRouteImport } from './routes/_authenticated/record.$scriptId'
+import { Route as AuthenticatedStudioIndexRouteImport } from './routes/_authenticated/studio.index'
+import { Route as AuthenticatedStudioScriptIdRouteImport } from './routes/_authenticated/studio.$scriptId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -45,6 +48,24 @@ const AuthenticatedOnboardingRoute = AuthenticatedOnboardingRouteImport.update({
   path: '/onboarding',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedRecordScriptIdRoute =
+  AuthenticatedRecordScriptIdRouteImport.update({
+    id: '/record/$scriptId',
+    path: '/record/$scriptId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStudioIndexRoute =
+  AuthenticatedStudioIndexRouteImport.update({
+    id: '/studio/',
+    path: '/studio/',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedStudioScriptIdRoute =
+  AuthenticatedStudioScriptIdRouteImport.update({
+    id: '/studio/$scriptId',
+    path: '/studio/$scriptId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -52,6 +73,9 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/ideas': typeof AuthenticatedIdeasRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
+  '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
+  '/studio/': typeof AuthenticatedStudioIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -59,6 +83,9 @@ export interface FileRoutesByTo {
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/ideas': typeof AuthenticatedIdeasRoute
   '/onboarding': typeof AuthenticatedOnboardingRoute
+  '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
+  '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
+  '/studio': typeof AuthenticatedStudioIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -68,12 +95,31 @@ export interface FileRoutesById {
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/ideas': typeof AuthenticatedIdeasRoute
   '/_authenticated/onboarding': typeof AuthenticatedOnboardingRoute
+  '/_authenticated/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
+  '/_authenticated/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
+  '/_authenticated/studio/': typeof AuthenticatedStudioIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/dashboard' | '/ideas' | '/onboarding'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/ideas'
+    | '/onboarding'
+    | '/record/$scriptId'
+    | '/studio/$scriptId'
+    | '/studio/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/dashboard' | '/ideas' | '/onboarding'
+  to:
+    | '/'
+    | '/auth'
+    | '/dashboard'
+    | '/ideas'
+    | '/onboarding'
+    | '/record/$scriptId'
+    | '/studio/$scriptId'
+    | '/studio'
   id:
     | '__root__'
     | '/'
@@ -82,6 +128,9 @@ export interface FileRouteTypes {
     | '/_authenticated/dashboard'
     | '/_authenticated/ideas'
     | '/_authenticated/onboarding'
+    | '/_authenticated/record/$scriptId'
+    | '/_authenticated/studio/$scriptId'
+    | '/_authenticated/studio/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -134,6 +183,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOnboardingRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/record/$scriptId': {
+      id: '/_authenticated/record/$scriptId'
+      path: '/record/$scriptId'
+      fullPath: '/record/$scriptId'
+      preLoaderRoute: typeof AuthenticatedRecordScriptIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio/': {
+      id: '/_authenticated/studio/'
+      path: '/studio'
+      fullPath: '/studio/'
+      preLoaderRoute: typeof AuthenticatedStudioIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/studio/$scriptId': {
+      id: '/_authenticated/studio/$scriptId'
+      path: '/studio/$scriptId'
+      fullPath: '/studio/$scriptId'
+      preLoaderRoute: typeof AuthenticatedStudioScriptIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -141,12 +211,18 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedIdeasRoute: typeof AuthenticatedIdeasRoute
   AuthenticatedOnboardingRoute: typeof AuthenticatedOnboardingRoute
+  AuthenticatedRecordScriptIdRoute: typeof AuthenticatedRecordScriptIdRoute
+  AuthenticatedStudioScriptIdRoute: typeof AuthenticatedStudioScriptIdRoute
+  AuthenticatedStudioIndexRoute: typeof AuthenticatedStudioIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedIdeasRoute: AuthenticatedIdeasRoute,
   AuthenticatedOnboardingRoute: AuthenticatedOnboardingRoute,
+  AuthenticatedRecordScriptIdRoute: AuthenticatedRecordScriptIdRoute,
+  AuthenticatedStudioScriptIdRoute: AuthenticatedStudioScriptIdRoute,
+  AuthenticatedStudioIndexRoute: AuthenticatedStudioIndexRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
