@@ -1,0 +1,138 @@
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { z } from "zod";
+import { Loader2, Wand2 } from "lucide-react";
+import { AppShell } from "@/components/AppShell";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { CATEGORIES, HOOKS, STYLES, TONES, categoryLabel } from "@/lib/constants";
+import { ideasQuery, profileQuery, scriptsQuery } from "@/lib/queries";
+import { generateScript } from "@/lib/scripts.functions";
+import { cn } from "@/lib/utils";
+
+export const Route = createFileRoute("/_authenticated/studio/")({
+  validateSearch: z.object({ idea: z.string().optional() }),
+  head: () => ({
+    meta: [
+      { title: "Script studio — Speakeasy" },
+      { name: "description", content: "Turn an idea into a talking-video script." },
+      { property: "og:title", content: "Script studio — Speakeasy" },
+      { property: "og:description", content: "Turn an idea into a talking-video script." },
+    ],
+  }),
+  loader: async ({ context }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(ideasQuery),
+      context.queryClient.ensureQueryData(scriptsQuery),
+      context.queryClient.ensureQueryData(profileQuery),
+    ]);
+  },
+  component: Studio,
+});
+
+function Chips<T extends string>({ label, options, value, onChange }: { label: string; options: readonly T[]; value: T; onChange: (v: T) => void }) {
+  return (
+    <div>
+      <p className="mb-2 text-sm font-semibold">{label}</p>
+      <div className="flex flex-wrap gap-2">
+        {options.map((o) => (
+          <button type="button" key={o} onClick={() => onChange(o)}
+            className={cn("rounded-full border px-3 py-1 text-sm", value === o ? "border-ink bg-ink text-ink-foreground" : "bg-background hover:border-ink")}>
+            {o}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Studio() {
+  const { idea: ideaId } = Route.useSearch();
+  const { data: ideas } = useSuspenseQuery(ideasQuery);
+  const { data: scripts } = useSuspenseQuery(scriptsQuery);
+  const { data: profile } = useSuspenseQuery(profileQuery);
+  const idea = ideas.find((i) => i.id === ideaId);
+  const [topic, setTopic] = useState(idea?.title ?? "");
+  const [notes, setNotes] = useState(idea?.notes ?? "");
+  const [category, setCategory] = useState(idea?.category ?? profile?.topics?.[0] ?? "career");
+  const [length, setLength] = useState("3 min");
+  const [style, setStyle] = useState<string>("storytime");
+  const [tone, setTone] = useState<string>(TONES[0]);
+  const [hook, setHook] = useState<string>(HOOKS[0]);
+  const [busy, setBusy] = useState(false);
+  const gen = useServerFn(generateScript);
+  const navigate = useNavigate();
+  const qc = useQueryClient();
+
+  async function go() {
+    if (topic.trim().length < 2) return toast.error("Add a topic first");
+    setBusy(true);
+    try {
+      const { id } = await gen({ data: { topic, notes, category, lengthMinutes: parseInt(length), style, tone, hook, ideaId: idea?.id ?? null } });
+      await qc.invalidateQueries({ queryKey: ["scripts"] });
+      navigate({ to: "/studio/$scriptId", params: { scriptId: id } });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't write the script");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <AppShell>
+      <p className="text-sm font-semibold uppercase tracking-wider text-primary">Script studio</p>
+      <h1 className="text-4xl font-extrabold">From idea to words you can say</h1>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-5 rounded-3xl border-2 border-ink bg-card p-6 shadow-pop">
+          <div>
+            <p className="mb-2 text-sm font-semibold">What's the video about?</p>
+            <Input value={topic} onChange={(e) => setTopic(e.target.value)} placeholder="e.g. 3 things I wish I knew before my first salary negotiation" />
+            <Textarea value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-2" rows={3} placeholder="Your own story or points (makes it sound like you)" />
+          </div>
+          <Chips label="Topic" options={CATEGORIES.map((c) => c.id)} value={category} onChange={setCategory} />
+          <Chips label="Length" options={["2 min", "3 min", "4 min"] as const} value={length as "3 min"} onChange={setLength} />
+          <Chips label="Style" options={STYLES} value={style as (typeof STYLES)[number]} onChange={setStyle} />
+          <Chips label="Tone" options={TONES} value={tone as (typeof TONES)[number]} onChange={setTone} />
+          <Chips label="Hook" options={HOOKS} value={hook as (typeof HOOKS)[number]} onChange={setHook} />
+          <Button variant="pop" size="lg" onClick={go} disabled={busy}>
+            {busy ? <><Loader2 className="animate-spin" /> Studying top videos & writing…</> : <><Wand2 /> Write my script</>}
+          </Button>
+        </div>
+
+        <div className="space-y-4">
+          {ideas.length > 0 && (
+            <div className="rounded-3xl border bg-card p-5 shadow-card">
+              <p className="font-semibold">Start from an idea</p>
+              <div className="mt-3 space-y-2">
+                {ideas.slice(0, 6).map((i) => (
+                  <button key={i.id} onClick={() => { setTopic(i.title); setNotes(i.notes ?? ""); if (i.category) setCategory(i.category); }}
+                    className="block w-full rounded-xl bg-secondary px-3 py-2 text-left text-sm hover:bg-highlight">
+                    {i.title}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+          <div className="rounded-3xl border bg-card p-5 shadow-card">
+            <p className="font-semibold">Your scripts</p>
+            <div className="mt-3 space-y-2">
+              {scripts.map((s) => (
+                <Link key={s.id} to="/studio/$scriptId" params={{ scriptId: s.id }} className="block rounded-xl border px-3 py-2 text-sm hover:border-ink">
+                  <span className="font-medium">{s.title}</span>
+                  <span className="block text-xs text-muted-foreground">{s.length_minutes} min · {s.style}</span>
+                </Link>
+              ))}
+              {!scripts.length && <p className="text-sm text-muted-foreground">None yet.</p>}
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">Scripts borrow hooks, structure and pacing from top {categoryLabel(category).toLowerCase()} videos on the trends board.</p>
+        </div>
+      </div>
+    </AppShell>
+  );
+}
