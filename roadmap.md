@@ -2,9 +2,12 @@
 - [x] Day 1: design, sign-in, onboarding, idea bank, trend dashboard (starter data)
 - [x] Script studio with AI (filters: length/style/tone/hook) + edit prompts
 - [x] Teleprompter with webcam recording, speed/size/mirror
-- [x] Live trend scraping via Apify (TikTok/YouTube/Reels) + automatic refresh every 8h
-- [x] Add-a-video import (RedNote etc.)
+- [x] Live trend scraping via Apify (TikTok/YouTube/Reels) + refresh (now weekly, Mondays)
+- [x] Add-a-video import: direct TikTok read first, Apify fallback, optional learning note, paste-text fallback
 - [x] "Inspire me" ideas from trends
-- [x] Lower-cost TikTok link import: direct captions/details first, Apify fallback; five extraction/fallback tests pass; public details verified
+- [x] Cut RedNote/Xiaohongshu — English platforms only
+- [x] New 3-question full-screen intro (lightweight 3D tilt cards) + Explorer/Deep-Diver classification
+- [x] Analytics dashboard: ranked top-100 list, last-7-days filter, style/platform breakdowns
+- [ ] One big seed scrape across all topics (run once to stock the top-100)
 - [ ] Verify transcript import end-to-end — waiting for user-provided talking-video links
 - [ ] Demo polish

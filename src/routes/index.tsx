@@ -19,7 +19,7 @@ export const Route = createFileRoute("/")({
 });
 
 const STEPS = [
-  { icon: BarChart3, title: "Study what works", body: "Real trending talking videos from TikTok, YouTube, Instagram and RedNote, broken down: hook, pace, pauses, effects." },
+  { icon: BarChart3, title: "Study what works", body: "Real trending talking videos from TikTok, YouTube and Instagram, broken down: hook, pace, pauses, effects." },
   { icon: Lightbulb, title: "Never run out of things to say", body: "An idea bank that fills itself with topics people actually want to hear about." },
   { icon: PenLine, title: "Script in your voice", body: "Pick length, style and tone. Get a script built on patterns from proven videos." },
   { icon: Video, title: "Hit record, read along", body: "A teleprompter over your camera, plus timestamped prompts for your edit." },

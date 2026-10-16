@@ -11,10 +11,10 @@ import { PLATFORMS } from "@/lib/constants";
 import { importVideo } from "@/lib/trends.functions";
 import { cn } from "@/lib/utils";
 
-type Platform = "rednote" | "tiktok" | "youtube" | "instagram";
+type Platform = "tiktok" | "youtube" | "instagram";
 
 export function ImportVideoDialog({ open, onOpenChange, category }: { open: boolean; onOpenChange: (o: boolean) => void; category: string }) {
-  const [platform, setPlatform] = useState<Platform>("rednote");
+  const [platform, setPlatform] = useState<Platform>("tiktok");
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
   const [transcript, setTranscript] = useState("");
@@ -58,9 +58,8 @@ export function ImportVideoDialog({ open, onOpenChange, category }: { open: bool
           </div>
           <Input required type="url" placeholder="Link to the video" value={url} onChange={(e) => setUrl(e.target.value)} />
           <p className="text-xs text-muted-foreground">
-            {platform === "rednote"
-              ? "We can't read RedNote automatically yet — add a title or paste what they say below."
-              : "We'll grab the title, views, likes and script from the link. Everything below is optional."}
+            We'll try to grab the title, views, likes and script from the link. If we can't read it, just paste what
+            they say below — the analysis still works.
           </p>
           <Textarea rows={3} placeholder="What do you want to learn from this one? (optional) e.g. how she opens, her pauses" value={note} onChange={(e) => setNote(e.target.value)} />
           <details className="rounded-2xl border p-3 text-sm">

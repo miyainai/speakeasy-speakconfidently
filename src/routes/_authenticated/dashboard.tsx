@@ -67,7 +67,14 @@ function Dashboard() {
     }
   }
 
-  const list = useMemo(() => videos.filter((v) => v.category === cat), [videos, cat]);
+  const [weekOnly, setWeekOnly] = useState(false);
+  const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+
+  const list = useMemo(() => {
+    let l = cat === "all" ? videos : videos.filter((v) => v.category === cat);
+    if (weekOnly) l = l.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo);
+    return l.slice(0, 100);
+  }, [videos, cat, weekOnly, weekAgo]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
@@ -76,8 +83,11 @@ function Dashboard() {
     const avgLen = Math.round(list.reduce((s, v) => s + v.duration_seconds, 0) / list.length);
     const styles: Record<string, number> = {};
     list.forEach((v) => v.style && (styles[v.style] = (styles[v.style] ?? 0) + 1));
-    return { avgWpm, avgLen, styles };
-  }, [list]);
+    const platforms: Record<string, number> = {};
+    list.forEach((v) => (platforms[v.platform] = (platforms[v.platform] ?? 0) + 1));
+    const fresh = list.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo).length;
+    return { avgWpm, avgLen, styles, platforms, fresh };
+  }, [list, weekAgo]);
 
   const mine = profile?.topics ?? [];
   const ordered = [...CATEGORIES].sort((x, y) => Number(mine.includes(y.id)) - Number(mine.includes(x.id)));
@@ -91,14 +101,21 @@ function Dashboard() {
         </div>
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setImporting(true)}><Plus /> Add a video</Button>
-          <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
-            {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
-          </Button>
+          {cat !== "all" && (
+            <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
+              {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
+            </Button>
+          )}
           <Button asChild variant="ink"><Link to="/ideas"><Sparkles /> Turn into ideas</Link></Button>
         </div>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        <button onClick={() => setCat("all")}
+          className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
+            cat === "all" ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-ink")}>
+          🌍 All topics
+        </button>
         {ordered.map((c) => (
           <button key={c.id} onClick={() => setCat(c.id)}
             className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
@@ -106,16 +123,24 @@ function Dashboard() {
             {c.emoji} {c.label}{mine.includes(c.id) && cat !== c.id ? " •" : ""}
           </button>
         ))}
+        <button onClick={() => setWeekOnly((w) => !w)}
+          className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
+            weekOnly ? "border-primary bg-primary text-primary-foreground" : "border-border bg-card hover:border-ink")}>
+          🔥 Last 7 days
+        </button>
       </div>
 
       <p className="mt-3 text-xs text-muted-foreground">
-        {lastRefresh ? `Live data last pulled ${new Date(lastRefresh).toLocaleString()} · updates automatically every day` : "Showing starter examples — hit “Pull latest” for live videos."}
+        {cat !== "all" && lastRefresh
+          ? `Live data last pulled ${new Date(lastRefresh).toLocaleString()} · refreshes automatically every week`
+          : `Top ${list.length} talking videos${weekOnly ? " from the last 7 days" : ""} · collected once, reused for everyone · hit “Pull latest” for fresh videos.`}
       </p>
 
       {stats && (
-        <div className="mt-6 grid gap-4 md:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Stat icon={Clock} label="Typical length" value={formatDuration(stats.avgLen)} />
-          <Stat icon={Gauge} label="Average pace" value={`${stats.avgWpm} wpm`} />
+          <Stat icon={Gauge} label="Average pace" value={stats.avgWpm ? `${stats.avgWpm} wpm` : "—"} />
+          <Stat icon={RefreshCw} label="Fresh this week" value={`${stats.fresh} videos`} />
           <div className="rounded-3xl border bg-card p-5 shadow-card">
             <p className="text-sm text-muted-foreground">Winning styles</p>
             <div className="mt-2 flex flex-wrap gap-2">
@@ -123,17 +148,23 @@ function Dashboard() {
                 <span key={s} className="rounded-full bg-highlight px-3 py-1 text-sm font-semibold text-highlight-foreground">{s} ×{n}</span>
               ))}
             </div>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {Object.entries(stats.platforms).map(([p, n]) => (
+                <span key={p} className={cn("rounded-full px-3 py-1 text-xs font-semibold", PLATFORMS[p]?.className)}>{PLATFORMS[p]?.label ?? p} ×{n}</span>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
       <div className="mt-8 grid gap-4 md:grid-cols-2">
-        {list.map((v) => {
+        {list.map((v, i) => {
           const a = v.analysis as VideoAnalysis;
           const p = PLATFORMS[v.platform];
           return (
             <button key={v.id} onClick={() => setOpen(v)} className="rounded-3xl border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-ink">
               <div className="flex items-center gap-2">
+                <span className="font-display text-lg font-extrabold text-primary">#{i + 1}</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", p?.className)}>{p?.label ?? v.platform}</span>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{v.style}</span>
                 <span className="ml-auto text-xs text-muted-foreground">{v.source === "starter" ? "starter example" : v.source === "imported" ? "added by creator" : v.creator}</span>

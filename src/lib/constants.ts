@@ -15,10 +15,18 @@ export const PLATFORMS: Record<string, { label: string; className: string }> = {
   tiktok: { label: "TikTok", className: "bg-platform-tiktok text-ink-foreground" },
   youtube: { label: "YouTube Shorts", className: "bg-platform-youtube text-ink-foreground" },
   instagram: { label: "Instagram Reels", className: "bg-platform-instagram text-ink-foreground" },
-  rednote: { label: "RedNote", className: "bg-platform-rednote text-ink-foreground" },
 };
 
 export const COMFORT = ["Very camera shy", "A bit nervous", "Getting there", "Pretty confident"];
+
+export const STRUGGLES = [
+  { id: "hook", label: "Hooking people fast", emoji: "🎣", hint: "The first 3 seconds feel make-or-break" },
+  { id: "unscripted", label: "Speaking without a script", emoji: "🧠", hint: "My mind goes blank once I hit record" },
+  { id: "pacing", label: "Pacing & pauses", emoji: "⏸", hint: "I rush, ramble, or freeze mid-sentence" },
+  { id: "natural", label: "Sounding natural", emoji: "🎭", hint: "I sound rehearsed or robotic" },
+  { id: "structure", label: "Structuring my thoughts", emoji: "🧱", hint: "Ideas are there, the order isn't" },
+  { id: "presence", label: "Camera presence", emoji: "👀", hint: "Eye contact, energy, body language" },
+] as const;
 
 export function categoryLabel(id: string | null | undefined) {
   return CATEGORIES.find((c) => c.id === id)?.label ?? id ?? "";
