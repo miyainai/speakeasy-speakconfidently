@@ -1,24 +1,79 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { ArrowRight, BarChart3, Lightbulb, PenLine, Video } from "lucide-react";
+import hero from "@/assets/hero.jpg";
+import { Button } from "@/components/ui/button";
+import { Logo } from "@/components/AppShell";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Speakeasy — turn trends into talking videos you're proud of" },
+      { name: "description", content: "Study what makes viral talking videos work, write your script, and record with a teleprompter. Built for the camera-shy." },
+      { property: "og:title", content: "Speakeasy — creator studio for camera-shy speakers" },
+      { property: "og:description", content: "Trends → ideas → script → teleprompter → edit prompts, for 2–4 minute talking videos." },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const STEPS = [
+  { icon: BarChart3, title: "Study what works", body: "Real trending talking videos from TikTok, YouTube, Instagram and RedNote, broken down: hook, pace, pauses, effects." },
+  { icon: Lightbulb, title: "Never run out of things to say", body: "An idea bank that fills itself with topics people actually want to hear about." },
+  { icon: PenLine, title: "Script in your voice", body: "Pick length, style and tone. Get a script built on patterns from proven videos." },
+  { icon: Video, title: "Hit record, read along", body: "A teleprompter over your camera, plus timestamped prompts for your edit." },
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen">
+      <header className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+        <Logo />
+        <Button asChild variant="ink" size="sm">
+          <Link to="/auth">Sign in</Link>
+        </Button>
+      </header>
+
+      <section className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-12 md:grid-cols-[1.1fr_1fr] md:py-20">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-highlight px-3 py-1 text-xs font-bold uppercase tracking-wider text-highlight-foreground">
+            <span className="h-2 w-2 rounded-full bg-primary animate-onair" /> On air in 3, 2, 1…
+          </span>
+          <h1 className="mt-6 text-5xl font-extrabold leading-[0.95] md:text-7xl">
+            Say it on camera. <span className="text-primary">Like you mean it.</span>
+          </h1>
+          <p className="mt-6 max-w-lg text-lg text-muted-foreground">
+            Speakeasy is a studio for 2–4 minute talking videos. It shows you what's working right now, hands you something worth saying, and walks you all the way to "record".
+          </p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Button asChild variant="pop" size="lg">
+              <Link to="/auth">Start creating <ArrowRight /></Link>
+            </Button>
+          </div>
+        </div>
+        <div className="relative">
+          <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-highlight" />
+          <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1200} height={1408} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
+          <div className="absolute -bottom-5 left-6 rounded-2xl border-2 border-ink bg-card px-4 py-3 shadow-pop">
+            <p className="text-xs text-muted-foreground">Your pace</p>
+            <p className="font-display text-2xl font-bold">162 wpm ✓</p>
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-4 pb-24">
+        <div className="grid gap-4 md:grid-cols-4">
+          {STEPS.map((s, i) => (
+            <div key={s.title} className="rounded-3xl border bg-card p-6 shadow-card">
+              <div className="flex items-center justify-between">
+                <s.icon className="h-6 w-6 text-primary" />
+                <span className="font-display text-sm font-bold text-muted-foreground">0{i + 1}</span>
+              </div>
+              <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{s.body}</p>
+            </div>
+          ))}
+        </div>
+      </section>
     </div>
   );
 }
