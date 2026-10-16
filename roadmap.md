@@ -5,4 +5,5 @@
 - [x] Live trend scraping via Apify (TikTok/YouTube/Reels) + automatic refresh every 8h
 - [x] Add-a-video import (RedNote etc.)
 - [x] "Inspire me" ideas from trends
+- [ ] Lower-cost TikTok link import: direct captions/details first, Apify fallback, verify with real links
 - [ ] Demo polish
