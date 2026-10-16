@@ -69,7 +69,7 @@ function Studio() {
   const qc = useQueryClient();
 
   async function go() {
-    if (topic.trim().length < 2) return toast.error("Add a topic first");
+    if (topic.trim().length < 2) { toast.error("Add a topic first"); return; }
     setBusy(true);
     try {
       const { id } = await gen({ data: { topic, notes, category, lengthMinutes: parseInt(length), style, tone, hook, ideaId: idea?.id ?? null } });

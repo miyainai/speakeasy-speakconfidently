@@ -40,7 +40,7 @@ function Ideas() {
     e.preventDefault();
     if (!title.trim()) return;
     const { error } = await supabase.from("ideas").insert({ user_id: await uid(), title, notes, category });
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     setTitle(""); setNotes(""); refresh();
   }
 

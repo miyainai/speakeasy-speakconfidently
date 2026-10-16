@@ -40,7 +40,7 @@ function ScriptPage() {
 
   async function save() {
     const { error } = await supabase.from("scripts").update({ body, updated_at: new Date().toISOString() }).eq("id", script.id);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     qc.invalidateQueries({ queryKey: ["script", script.id] });
     toast.success("Saved");
   }

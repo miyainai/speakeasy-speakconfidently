@@ -69,7 +69,7 @@ function Recorder() {
   }, [recording]);
 
   function start() {
-    if (!streamRef.current) return toast.error("Camera not ready");
+    if (!streamRef.current) { toast.error("Camera not ready"); return; }
     chunks.current = [];
     setClip(null);
     setElapsed(0);
@@ -115,8 +115,8 @@ function Recorder() {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-6 px-4 py-4">
-        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Scroll speed<Slider value={[speed]} min={10} max={120} step={5} onValueChange={(v) => setSpeed(v[0])} /></label>
-        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Text size<Slider value={[size]} min={20} max={56} step={2} onValueChange={(v) => setSize(v[0])} /></label>
+        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Scroll speed<Slider value={[speed]} min={10} max={120} step={5} onValueChange={(v) => setSpeed(v[0] ?? 40)} /></label>
+        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Text size<Slider value={[size]} min={20} max={56} step={2} onValueChange={(v) => setSize(v[0] ?? 34)} /></label>
         <Button variant="secondary" size="icon" onClick={() => setMirror(!mirror)} aria-label="Mirror"><FlipHorizontal /></Button>
         <Button variant="secondary" size="icon" onClick={() => setScrolling(!scrolling)} aria-label="Play or pause scroll">{scrolling ? <Pause /> : <Play />}</Button>
         {recording ? (

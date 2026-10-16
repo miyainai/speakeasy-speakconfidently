@@ -37,7 +37,7 @@ function Onboarding() {
     const id = await uid();
     const { error } = await supabase.from("profiles").upsert({ id, topics, comfort_level: comfort, onboarded: true });
     setBusy(false);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await qc.invalidateQueries({ queryKey: ["profile"] });
     navigate({ to: "/dashboard" });
   }

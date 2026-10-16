@@ -6,7 +6,7 @@ const MODEL = "openai/gpt-6-astra";
 
 /** Streams a Responses call and returns the final text (server-side only). */
 export async function generateTextStreamed(instructions: string, prompt: string) {
-  const apiKey = process.env.LOVABLE_API_KEY;
+  const apiKey = process.env['LOVABLE_API_KEY'];
   if (!apiKey) throw new Error("AI is not configured");
   const runIdFetch = createLovableAiGatewayRunIdFetch();
   const provider = createOpenAI({
