@@ -70,10 +70,11 @@ function Index() {
           <p className="mt-6 max-w-lg text-lg text-muted-foreground">
             Speakeasy is a studio for 2–4 minute talking videos. It shows you what's working right now, hands you something worth saying, and walks you all the way to "record".
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Button asChild variant="pop" size="lg">
-              <Link to="/auth">Start creating <ArrowRight /></Link>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <Button variant="pop" size="lg" onClick={startPracticing} disabled={busy}>
+              {busy ? "Setting up…" : "Start practicing"} <ArrowRight />
             </Button>
+            <p className="text-sm text-muted-foreground">No sign-up needed — your work is saved either way.</p>
           </div>
         </div>
         <div className="relative">
