@@ -7,6 +7,8 @@ import { Logo } from "@/components/AppShell";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Speakeasy — turn trends into talking videos you're proud of" },
       { name: "description", content: "Study what makes viral talking videos work, write your script, and record with a teleprompter. Built for the camera-shy." },
       { property: "og:title", content: "Speakeasy — creator studio for camera-shy speakers" },

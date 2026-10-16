@@ -11,6 +11,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/record/$scriptId")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Teleprompter — Speakeasy" },
       { name: "description", content: "Read your script over your camera and record." },
       { property: "og:title", content: "Teleprompter — Speakeasy" },

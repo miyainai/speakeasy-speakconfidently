@@ -17,6 +17,8 @@ import { cn } from "@/lib/utils";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { title: "Trend dashboard — Speakeasy" },
       { name: "description", content: "What's working in talking videos in your topics right now." },
       { property: "og:title", content: "Trend dashboard — Speakeasy" },
