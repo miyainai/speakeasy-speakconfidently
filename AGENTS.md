@@ -8,3 +8,8 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Signed-in pages live under `src/routes/_authenticated/` (client-only gate) — session is in browser storage.
+- AI calls go through `src/lib/ai/gateway.server.ts`, called only from auth-protected server functions in `*.functions.ts` — keeps keys server-side.
+- Trend videos are stored in the `trend_videos` table with an `analysis` JSON column; scripts reference them via `source_video_ids` — so scripts can cite real examples.
