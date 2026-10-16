@@ -116,9 +116,29 @@ export type Database = {
         }
         Relationships: []
       }
+      trend_refreshes: {
+        Row: {
+          category: string
+          refreshed_at: string
+          video_count: number
+        }
+        Insert: {
+          category: string
+          refreshed_at?: string
+          video_count?: number
+        }
+        Update: {
+          category?: string
+          refreshed_at?: string
+          video_count?: number
+        }
+        Relationships: []
+      }
       trend_videos: {
         Row: {
+          added_by: string | null
           analysis: Json
+          caption: string | null
           category: string
           creator: string | null
           duration_seconds: number
@@ -129,11 +149,14 @@ export type Database = {
           source: string
           style: string | null
           title: string
+          transcript: string | null
           url: string | null
           views: number
         }
         Insert: {
+          added_by?: string | null
           analysis?: Json
+          caption?: string | null
           category: string
           creator?: string | null
           duration_seconds?: number
@@ -144,11 +167,14 @@ export type Database = {
           source?: string
           style?: string | null
           title: string
+          transcript?: string | null
           url?: string | null
           views?: number
         }
         Update: {
+          added_by?: string | null
           analysis?: Json
+          caption?: string | null
           category?: string
           creator?: string | null
           duration_seconds?: number
@@ -159,6 +185,7 @@ export type Database = {
           source?: string
           style?: string | null
           title?: string
+          transcript?: string | null
           url?: string | null
           views?: number
         }
