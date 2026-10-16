@@ -10,7 +10,7 @@ export const refreshTrends = createServerFn({ method: "POST" })
     return refreshCategory(data.category);
   });
 
-/** Import a single video someone found (e.g. RedNote) with its spoken script. */
+/** Import a single video someone found; we read the link ourselves, and pasted text works as a fallback. */
 export const importVideo = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
@@ -18,7 +18,7 @@ export const importVideo = createServerFn({ method: "POST" })
       .object({
         url: z.string().url().max(500),
         category: z.string().max(40),
-        platform: z.enum(["rednote", "tiktok", "youtube", "instagram"]),
+        platform: z.enum(["tiktok", "youtube", "instagram"]),
         title: z.string().max(200).optional().default(""),
         transcript: z.string().max(8000).optional().default(""),
         views: z.number().int().min(0).max(1e11).optional(),

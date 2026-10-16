@@ -153,7 +153,7 @@ function mapInstagram(x: any): Raw {
   };
 }
 
-/** Fetch one video's details (stats, caption, subtitles) from its link. RedNote is not supported. */
+/** Fetch one video's details (stats, caption, subtitles) from its link. TikTok is read directly first, Apify as fallback. */
 export async function scrapeOne(platform: string, url: string): Promise<Raw | null> {
   if (platform === "tiktok") {
     return readTikTokWithFallback(url, async () => {
