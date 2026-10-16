@@ -79,7 +79,7 @@ function Index() {
         </div>
         <div className="relative">
           <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-highlight" />
-          <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1200} height={1408} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
+          <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1024} height={1216} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
           <div className="absolute -bottom-5 left-6 rounded-2xl border-2 border-ink bg-card px-4 py-3 shadow-pop">
             <p className="text-xs text-muted-foreground">Your pace</p>
             <p className="font-display text-2xl font-bold">162 wpm ✓</p>
