@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Video, Save, ArrowLeft } from "lucide-react";
+import { Copy, Video, Save, ArrowLeft, ExternalLink } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
@@ -89,7 +89,18 @@ function ScriptPage() {
             <div className="rounded-3xl border bg-card p-5 shadow-card">
               <p className="font-semibold">Learned from</p>
               <ul className="mt-2 space-y-2 text-sm">
-                {sources.map((s) => <li key={s.id}><span className="text-xs text-muted-foreground">{PLATFORMS[s.platform]?.label} · </span>{s.title}</li>)}
+                {sources.map((s) => (
+                  <li key={s.id}>
+                    <span className="text-xs text-muted-foreground">{PLATFORMS[s.platform]?.label} · </span>
+                    {s.url ? (
+                      <a href={s.url} target="_blank" rel="noopener noreferrer" className="underline decoration-muted-foreground/40 underline-offset-2 hover:text-primary">
+                        {s.title} <ExternalLink className="inline h-3 w-3" />
+                      </a>
+                    ) : (
+                      <>{s.title} <span className="text-xs text-muted-foreground">(no link available)</span></>
+                    )}
+                  </li>
+                ))}
               </ul>
             </div>
           )}
