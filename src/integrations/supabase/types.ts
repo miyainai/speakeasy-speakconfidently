@@ -137,6 +137,38 @@ export type Database = {
         }
         Relationships: []
       }
+      trend_snapshots: {
+        Row: {
+          captured_at: string
+          id: string
+          likes: number
+          video_id: string
+          views: number
+        }
+        Insert: {
+          captured_at?: string
+          id?: string
+          likes?: number
+          video_id: string
+          views?: number
+        }
+        Update: {
+          captured_at?: string
+          id?: string
+          likes?: number
+          video_id?: string
+          views?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trend_snapshots_video_id_fkey"
+            columns: ["video_id"]
+            isOneToOne: false
+            referencedRelation: "trend_videos"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       trend_videos: {
         Row: {
           added_by: string | null

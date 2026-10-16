@@ -247,8 +247,12 @@ export async function refreshCategory(category: string) {
 
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   if (rows.length) {
-    const { error } = await supabaseAdmin.from("trend_videos").upsert(rows, { onConflict: "url" });
+    const { data: saved, error } = await supabaseAdmin.from("trend_videos").upsert(rows, { onConflict: "url" }).select("id, views, likes");
     if (error) throw new Error(error.message);
+    // Keep a per-scrape snapshot so we can track each video's growth over time.
+    if (saved?.length) {
+      await supabaseAdmin.from("trend_snapshots").insert(saved.map((s) => ({ video_id: s.id, views: s.views, likes: s.likes })));
+    }
   }
   await supabaseAdmin.from("trend_refreshes").upsert({ category, refreshed_at: new Date().toISOString(), video_count: rows.length });
   return { added: rows.length };
