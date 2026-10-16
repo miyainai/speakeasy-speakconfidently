@@ -1,7 +1,12 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useSuspenseQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
-import { Eye, Heart, Clock, Gauge, Sparkles } from "lucide-react";
+import { Eye, Heart, Clock, Gauge, Sparkles, RefreshCw, ExternalLink, Plus, Loader2 } from "lucide-react";
+import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { toast } from "sonner";
+import { supabase } from "@/integrations/supabase/client";
+import { refreshTrends } from "@/lib/trends.functions";
+import { ImportVideoDialog } from "@/components/ImportVideoDialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -36,12 +41,36 @@ function Dashboard() {
   const videos = useTrends();
   const [cat, setCat] = useState<string>(profile?.topics?.[0] ?? "career");
   const [open, setOpen] = useState<Video | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const qc = useQueryClient();
+  const refresh = useServerFn(refreshTrends);
+  const { data: refreshes } = useQuery({
+    queryKey: ["refreshes"],
+    queryFn: async () => (await supabase.from("trend_refreshes").select("*")).data ?? [],
+  });
+  const lastRefresh = refreshes?.find((r) => r.category === cat)?.refreshed_at;
+
+  async function doRefresh() {
+    setRefreshing(true);
+    try {
+      const r = await refresh({ data: { category: cat } });
+      toast.success(`Pulled ${r.added} fresh videos`);
+      await qc.invalidateQueries({ queryKey: ["trends"] });
+      await qc.invalidateQueries({ queryKey: ["refreshes"] });
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Couldn't refresh trends");
+    } finally {
+      setRefreshing(false);
+    }
+  }
 
   const list = useMemo(() => videos.filter((v) => v.category === cat), [videos, cat]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
-    const avgWpm = Math.round(a.reduce((s, x) => s + (x.wpm ?? 0), 0) / a.length);
+    const w = a.map((x) => x.wpm).filter((x): x is number => !!x);
+    const avgWpm = w.length ? Math.round(w.reduce((s, x) => s + x, 0) / w.length) : 0;
     const avgLen = Math.round(list.reduce((s, v) => s + v.duration_seconds, 0) / list.length);
     const styles: Record<string, number> = {};
     list.forEach((v) => v.style && (styles[v.style] = (styles[v.style] ?? 0) + 1));
@@ -58,7 +87,13 @@ function Dashboard() {
           <p className="text-sm font-semibold uppercase tracking-wider text-primary">Trend dashboard</p>
           <h1 className="text-4xl font-extrabold">What's working right now</h1>
         </div>
-        <Button asChild variant="ink"><Link to="/ideas"><Sparkles /> Turn into ideas</Link></Button>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="outline" onClick={() => setImporting(true)}><Plus /> Add a video</Button>
+          <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
+            {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
+          </Button>
+          <Button asChild variant="ink"><Link to="/ideas"><Sparkles /> Turn into ideas</Link></Button>
+        </div>
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
@@ -70,6 +105,10 @@ function Dashboard() {
           </button>
         ))}
       </div>
+
+      <p className="mt-3 text-xs text-muted-foreground">
+        {lastRefresh ? `Live data last pulled ${new Date(lastRefresh).toLocaleString()} · updates automatically every day` : "Showing starter examples — hit “Pull latest” for live videos."}
+      </p>
 
       {stats && (
         <div className="mt-6 grid gap-4 md:grid-cols-3">
@@ -95,7 +134,7 @@ function Dashboard() {
               <div className="flex items-center gap-2">
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", p?.className)}>{p?.label ?? v.platform}</span>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{v.style}</span>
-                {v.source === "starter" && <span className="ml-auto text-xs text-muted-foreground">starter example</span>}
+                <span className="ml-auto text-xs text-muted-foreground">{v.source === "starter" ? "starter example" : v.source === "imported" ? "added by creator" : v.creator}</span>
               </div>
               <h3 className="mt-3 text-lg font-bold leading-snug">{v.title}</h3>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">🎣 {a.hook}</p>
@@ -103,7 +142,7 @@ function Dashboard() {
                 <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{formatCount(v.views)}</span>
                 <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{formatCount(v.likes)}</span>
                 <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{formatDuration(v.duration_seconds)}</span>
-                <span className="flex items-center gap-1"><Gauge className="h-4 w-4" />{a.wpm} wpm</span>
+                {a.wpm ? <span className="flex items-center gap-1"><Gauge className="h-4 w-4" />{a.wpm} wpm</span> : null}
               </div>
             </button>
           );
@@ -116,6 +155,7 @@ function Dashboard() {
           {open && <Breakdown v={open} />}
         </DialogContent>
       </Dialog>
+      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat} />
     </AppShell>
   );
 }
@@ -146,6 +186,10 @@ function Breakdown({ v }: { v: Video }) {
           <div className="flex flex-wrap gap-2">{a.effects?.map((e) => <span key={e} className="rounded-full bg-secondary px-2.5 py-1">{e}</span>)}</div>
         </Row>
         <div className="rounded-2xl bg-highlight p-4 text-highlight-foreground"><p className="font-semibold">Why it worked</p><p className="mt-1">{a.why}</p></div>
+        {v.transcript && (
+          <details className="rounded-2xl bg-secondary p-4"><summary className="cursor-pointer font-semibold">Full script</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{v.transcript}</p></details>
+        )}
+        {v.url && <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">Watch original <ExternalLink className="h-4 w-4" /></a>}
       </div>
     </>
   );

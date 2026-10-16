@@ -18,6 +18,7 @@ import { Route as AuthenticatedOnboardingRouteImport } from './routes/_authentic
 import { Route as AuthenticatedRecordScriptIdRouteImport } from './routes/_authenticated/record.$scriptId'
 import { Route as AuthenticatedStudioIndexRouteImport } from './routes/_authenticated/studio.index'
 import { Route as AuthenticatedStudioScriptIdRouteImport } from './routes/_authenticated/studio.$scriptId'
+import { Route as ApiPublicJobsRefreshTrendsRouteImport } from './routes/api/public/jobs/refresh-trends'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -66,6 +67,12 @@ const AuthenticatedStudioScriptIdRoute =
     path: '/studio/$scriptId',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const ApiPublicJobsRefreshTrendsRoute =
+  ApiPublicJobsRefreshTrendsRouteImport.update({
+    id: '/api/public/jobs/refresh-trends',
+    path: '/api/public/jobs/refresh-trends',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -76,6 +83,7 @@ export interface FileRoutesByFullPath {
   '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/studio/': typeof AuthenticatedStudioIndexRoute
+  '/api/public/jobs/refresh-trends': typeof ApiPublicJobsRefreshTrendsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -86,6 +94,7 @@ export interface FileRoutesByTo {
   '/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/studio': typeof AuthenticatedStudioIndexRoute
+  '/api/public/jobs/refresh-trends': typeof ApiPublicJobsRefreshTrendsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -98,6 +107,7 @@ export interface FileRoutesById {
   '/_authenticated/record/$scriptId': typeof AuthenticatedRecordScriptIdRoute
   '/_authenticated/studio/$scriptId': typeof AuthenticatedStudioScriptIdRoute
   '/_authenticated/studio/': typeof AuthenticatedStudioIndexRoute
+  '/api/public/jobs/refresh-trends': typeof ApiPublicJobsRefreshTrendsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -110,6 +120,7 @@ export interface FileRouteTypes {
     | '/record/$scriptId'
     | '/studio/$scriptId'
     | '/studio/'
+    | '/api/public/jobs/refresh-trends'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -120,6 +131,7 @@ export interface FileRouteTypes {
     | '/record/$scriptId'
     | '/studio/$scriptId'
     | '/studio'
+    | '/api/public/jobs/refresh-trends'
   id:
     | '__root__'
     | '/'
@@ -131,12 +143,14 @@ export interface FileRouteTypes {
     | '/_authenticated/record/$scriptId'
     | '/_authenticated/studio/$scriptId'
     | '/_authenticated/studio/'
+    | '/api/public/jobs/refresh-trends'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicJobsRefreshTrendsRoute: typeof ApiPublicJobsRefreshTrendsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -204,6 +218,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedStudioScriptIdRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/jobs/refresh-trends': {
+      id: '/api/public/jobs/refresh-trends'
+      path: '/api/public/jobs/refresh-trends'
+      fullPath: '/api/public/jobs/refresh-trends'
+      preLoaderRoute: typeof ApiPublicJobsRefreshTrendsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -232,6 +253,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicJobsRefreshTrendsRoute: ApiPublicJobsRefreshTrendsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
