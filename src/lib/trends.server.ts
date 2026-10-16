@@ -164,7 +164,7 @@ export async function analyzeVideos(videos: Raw[], category: string): Promise<(A
   if (!videos.length) return [];
   const instructions = `You analyse short-form talking-to-camera videos for creators learning to speak confidently.
 For each video, using its transcript (if any), caption, duration and stats, return ONLY a JSON array (no markdown) of objects:
-{"index": number, "talking": boolean (true if it's likely one person talking to camera), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
+{"index": number, "talking": boolean (true only if it is likely one person talking to camera AND in English), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
 Be concrete and quote short phrases from the transcript when available.`;
   const prompt = `Category: ${category}\n\n` +
     videos
