@@ -5,8 +5,9 @@ import { toast } from "sonner";
 import { ArrowLeft, Circle, Download, Pause, Play, Square, FlipHorizontal } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Slider } from "@/components/ui/slider";
-import { scriptQuery } from "@/lib/queries";
+import { scriptQuery, trendsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { deliveryInsights, scrollPixelsPerSecond, spokenWordCount } from "@/lib/delivery-insights";
 
 export const Route = createFileRoute("/_authenticated/record/$scriptId")({
   head: () => ({
@@ -19,25 +20,44 @@ export const Route = createFileRoute("/_authenticated/record/$scriptId")({
       { property: "og:description", content: "Read your script over your camera and record." },
     ],
   }),
-  loader: ({ context, params }) => context.queryClient.ensureQueryData(scriptQuery(params.scriptId)),
+  loader: async ({ context, params }) => {
+    await Promise.all([
+      context.queryClient.ensureQueryData(scriptQuery(params.scriptId)),
+      context.queryClient.ensureQueryData(trendsQuery),
+    ]);
+  },
   component: Recorder,
 });
 
 function Recorder() {
   const { scriptId } = Route.useParams();
   const { data: script } = useSuspenseQuery(scriptQuery(scriptId));
+  const { data: trends } = useSuspenseQuery(trendsQuery);
+  const delivery = deliveryInsights(trends.filter((video) => script.source_video_ids.includes(video.id)));
   const videoRef = useRef<HTMLVideoElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const textRef = useRef<HTMLDivElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const recRef = useRef<MediaRecorder | null>(null);
   const chunks = useRef<Blob[]>([]);
-  const [speed, setSpeed] = useState(40); // px per second
+  const [speed, setSpeed] = useState(delivery.wpm); // words per minute
+  const [spokenHeight, setSpokenHeight] = useState(0);
   const [size, setSize] = useState(34);
   const [mirror, setMirror] = useState(true);
   const [scrolling, setScrolling] = useState(false);
   const [recording, setRecording] = useState(false);
   const [clip, setClip] = useState<string | null>(null);
   const [elapsed, setElapsed] = useState(0);
+
+  useEffect(() => {
+    const text = textRef.current;
+    if (!text) return;
+    const measure = () => setSpokenHeight(text.getBoundingClientRect().height);
+    const observer = new ResizeObserver(measure);
+    observer.observe(text);
+    measure();
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     navigator.mediaDevices
@@ -54,15 +74,18 @@ function Recorder() {
     if (!scrolling) return;
     let last = performance.now();
     let raf = 0;
+    let position = scrollRef.current?.scrollTop ?? 0;
+    const pixelsPerSecond = scrollPixelsPerSecond(speed, spokenHeight, spokenWordCount(script.body));
     const tick = (now: number) => {
       const el = scrollRef.current;
-      if (el) el.scrollTop += ((now - last) / 1000) * speed;
+      position += ((now - last) / 1000) * pixelsPerSecond;
+      if (el) el.scrollTop = position;
       last = now;
       raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [scrolling, speed]);
+  }, [scrolling, speed, spokenHeight, script.body]);
 
   useEffect(() => {
     if (!recording) return;
@@ -104,6 +127,7 @@ function Recorder() {
         <video ref={videoRef} autoPlay muted playsInline className={cn("absolute inset-0 h-full w-full object-cover", mirror && "-scale-x-100")} />
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink/85 via-ink/60 to-transparent" />
         <div ref={scrollRef} className="absolute inset-x-0 top-0 h-[55%] overflow-hidden px-6 pt-[20%]">
+          <div ref={textRef}>
           {lines.map((l, i) =>
             /^\[.*\]$/.test(l.trim()) ? (
               <p key={i} className="my-3 text-center text-sm font-bold uppercase tracking-widest text-highlight">{l.trim().slice(1, -1)}</p>
@@ -111,13 +135,14 @@ function Recorder() {
               <p key={i} className="mb-4 text-center font-semibold leading-snug" style={{ fontSize: size }}>{l}</p>
             ),
           )}
+          </div>
           <div className="h-[60vh]" />
         </div>
         <div className="pointer-events-none absolute inset-x-0 top-[20%] h-px bg-primary/60" />
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-6 px-4 py-4">
-        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Scroll speed<Slider value={[speed]} min={10} max={120} step={5} onValueChange={(v) => setSpeed(v[0] ?? 40)} /></label>
+        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Reading pace · {speed} wpm<span>{delivery.measuredCount ? "From reference insights" : "Default · no measured pace"}</span><Slider aria-label="Reading pace" value={[speed]} min={60} max={300} step={5} onValueChange={(v) => setSpeed(v[0] ?? delivery.wpm)} /></label>
         <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Text size<Slider value={[size]} min={20} max={56} step={2} onValueChange={(v) => setSize(v[0] ?? 34)} /></label>
         <Button variant="secondary" size="icon" onClick={() => setMirror(!mirror)} aria-label="Mirror"><FlipHorizontal /></Button>
         <Button variant="secondary" size="icon" onClick={() => setScrolling(!scrolling)} aria-label="Play or pause scroll">{scrolling ? <Pause /> : <Play />}</Button>
