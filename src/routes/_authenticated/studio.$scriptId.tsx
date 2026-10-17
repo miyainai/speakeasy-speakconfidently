@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { PLATFORMS, type EditCue } from "@/lib/constants";
 import { scriptQuery, trendsQuery } from "@/lib/queries";
+import { deliveryInsights, spokenWordCount } from "@/lib/delivery-insights";
 
 export const Route = createFileRoute("/_authenticated/studio/$scriptId")({
   head: () => ({
@@ -38,7 +39,8 @@ function ScriptPage() {
   const qc = useQueryClient();
   const cues = (script.edit_cues as EditCue[]) ?? [];
   const sources = trends.filter((t) => script.source_video_ids.includes(t.id));
-  const words = body.replace(/\[[A-Z ]+\]/g, "").split(/\s+/).filter(Boolean).length;
+  const words = spokenWordCount(body);
+  const delivery = deliveryInsights(sources);
 
   async function save() {
     const { error } = await supabase.from("scripts").update({ body, updated_at: new Date().toISOString() }).eq("id", script.id);
@@ -59,7 +61,7 @@ function ScriptPage() {
           </Button>
         </div>
       </div>
-      <p className="mt-1 text-sm text-muted-foreground">{words} words · about {Math.round((words / 150) * 10) / 10} min at a relaxed pace</p>
+      <p className="mt-1 text-sm text-muted-foreground">{words} words · about {Math.round((words / delivery.wpm) * 10) / 10} min · {delivery.wpm} wpm {delivery.measuredCount ? "from reference videos" : "default pace"}</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[560px] rounded-3xl bg-card p-6 text-base leading-relaxed shadow-card" />
