@@ -1,6 +1,6 @@
 # Speakeasy roadmap
-- [ ] Research competitors, target customers, and pain points; propose feature decisions
-- [ ] Ground script writing and teleprompter pacing in relevant video insights
+- [x] Research competitors, target customers, and pain points; propose feature decisions
+- [x] Ground script writing and teleprompter pacing in relevant video insights
 - [x] Day 1: design, sign-in, onboarding, idea bank, trend dashboard (starter data)
 - [x] Script studio with AI (filters: length/style/tone/hook) + edit prompts
 - [x] Teleprompter with webcam recording, speed/size/mirror
