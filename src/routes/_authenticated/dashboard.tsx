@@ -102,7 +102,7 @@ function Dashboard() {
         <div className="flex flex-wrap gap-2">
           <Button variant="outline" onClick={() => setImporting(true)}><Plus /> Add a video</Button>
           {cat !== "all" && (
-            <Button variant="outline" onClick={doRefresh} disabled={refreshing}>
+            <Button variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal py-2" onClick={doRefresh} disabled={refreshing}>
               {refreshing ? <><Loader2 className="animate-spin" /> Scraping TikTok, YouTube & Reels…</> : <><RefreshCw /> Pull latest</>}
             </Button>
           )}
@@ -163,7 +163,7 @@ function Dashboard() {
           const p = PLATFORMS[v.platform];
           return (
             <button key={v.id} onClick={() => setOpen(v)} className="rounded-3xl border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-ink">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-lg font-extrabold text-primary">#{i + 1}</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", p?.className)}>{p?.label ?? v.platform}</span>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{v.style}</span>
@@ -171,7 +171,7 @@ function Dashboard() {
               </div>
               <h3 className="mt-3 text-lg font-bold leading-snug">{v.title}</h3>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">🎣 {a.hook}</p>
-              <div className="mt-4 flex gap-4 text-sm text-muted-foreground">
+              <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{formatCount(v.views)}</span>
                 <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{formatCount(v.likes)}</span>
                 <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{formatDuration(v.duration_seconds)}</span>
