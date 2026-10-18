@@ -1,5 +1,5 @@
 # Speakeasy roadmap
-- [ ] Adapt the same website for phones: navigation, quick idea/video capture, scripts and recorder; verify shared saved work
+- [x] Adapt the same website for phones: navigation, quick idea/video capture, scripts and recorder; verified a phone-saved idea appears on desktop with the same account
 - [x] Research competitors, target customers, and pain points; propose feature decisions
 - [x] Ground script writing and teleprompter pacing in relevant video insights
 - [x] Day 1: design, sign-in, onboarding, idea bank, trend dashboard (starter data)
