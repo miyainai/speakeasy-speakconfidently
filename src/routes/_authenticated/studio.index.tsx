@@ -101,7 +101,7 @@ function Studio() {
           <Chips label="Style" options={STYLES} value={style as (typeof STYLES)[number]} onChange={setStyle} />
           <Chips label="Tone" options={TONES} value={tone as (typeof TONES)[number]} onChange={setTone} />
           <Chips label="Hook" options={HOOKS} value={hook as (typeof HOOKS)[number]} onChange={setHook} />
-          <Button variant="pop" size="lg" onClick={go} disabled={busy}>
+          <Button variant="pop" size="lg" className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3" onClick={go} disabled={busy}>
             {busy ? <><Loader2 className="animate-spin" /> Studying top videos & writing…</> : <><Wand2 /> Write my script</>}
           </Button>
         </div>

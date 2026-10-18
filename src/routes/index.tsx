@@ -64,7 +64,7 @@ function Index() {
           <span className="inline-flex items-center gap-2 rounded-full border-2 border-ink bg-highlight px-3 py-1 text-xs font-bold uppercase tracking-wider text-highlight-foreground">
             <span className="h-2 w-2 rounded-full bg-primary animate-onair" /> On air in 3, 2, 1…
           </span>
-          <h1 className="mt-6 text-5xl font-extrabold leading-[0.95] md:text-7xl">
+           <h1 className="mt-6 text-4xl font-extrabold leading-[1.05] sm:text-5xl md:text-7xl">
             Say it on camera. <span className="text-primary">Like you mean it.</span>
           </h1>
           <p className="mt-6 max-w-lg text-lg text-muted-foreground">
@@ -78,7 +78,7 @@ function Index() {
           </div>
         </div>
         <div className="relative">
-          <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-highlight" />
+           <div className="absolute -inset-1 -rotate-1 rounded-[2rem] bg-highlight md:-inset-3 md:-rotate-2" />
           <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1024} height={1216} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
           <div className="absolute -bottom-5 left-6 rounded-2xl border-2 border-ink bg-card px-4 py-3 shadow-pop">
             <p className="text-xs text-muted-foreground">Your pace</p>

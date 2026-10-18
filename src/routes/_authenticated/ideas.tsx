@@ -2,11 +2,12 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Star, Trash2, PenLine, Sparkles, Loader2 } from "lucide-react";
+import { Star, Trash2, PenLine, Sparkles, Loader2, Link2 } from "lucide-react";
 import { useServerFn } from "@tanstack/react-start";
 import { inspireIdeas } from "@/lib/ideas.functions";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
+import { ImportVideoDialog } from "@/components/ImportVideoDialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -41,6 +42,7 @@ function Ideas() {
   const refresh = () => qc.invalidateQueries({ queryKey: ["ideas"] });
   const inspire = useServerFn(inspireIdeas);
   const [inspiring, setInspiring] = useState(false);
+  const [importing, setImporting] = useState(false);
   async function doInspire() {
     setInspiring(true);
     try {
@@ -67,14 +69,17 @@ function Ideas() {
       <p className="text-sm font-semibold uppercase tracking-wider text-primary">Idea bank</p>
       <div className="flex flex-wrap items-end justify-between gap-4">
         <h1 className="text-4xl font-extrabold">Things you could talk about</h1>
+        <div className="flex flex-wrap gap-2">
+        <Button variant="outline" onClick={() => setImporting(true)}><Link2 /> Save video</Button>
         <Button variant="pop" onClick={doInspire} disabled={inspiring}>
           {inspiring ? <><Loader2 className="animate-spin" /> Reading the trends…</> : <><Sparkles /> Inspire me</>}
         </Button>
+        </div>
       </div>
 
       <form onSubmit={add} className="mt-6 rounded-3xl border-2 border-ink bg-card p-5 shadow-pop">
-        <Input placeholder="e.g. What nobody tells you about your first job" value={title} onChange={(e) => setTitle(e.target.value)} className="text-base" />
-        <Textarea placeholder="Notes, a story, a point you want to make… (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-3" rows={2} />
+        <Input aria-label="Idea title" placeholder="e.g. What nobody tells you about your first job" value={title} onChange={(e) => setTitle(e.target.value)} className="text-base" />
+        <Textarea aria-label="Idea notes" placeholder="Notes, a story, a point you want to make… (optional)" value={notes} onChange={(e) => setNotes(e.target.value)} className="mt-3" rows={2} />
         <div className="mt-3 flex flex-wrap items-center gap-2">
           {CATEGORIES.map((c) => (
             <button type="button" key={c.id} onClick={() => setCategory(c.id)}
@@ -91,12 +96,12 @@ function Ideas() {
           <div key={i.id} className="flex flex-col rounded-3xl border bg-card p-5 shadow-card">
             <div className="flex items-start gap-2">
               <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{categoryLabel(i.category)}</span>
-              <button className="ml-auto" aria-label="Star" onClick={async () => { await supabase.from("ideas").update({ starred: !i.starred }).eq("id", i.id); refresh(); }}>
+              <Button variant="ghost" size="icon" className="ml-auto shrink-0" aria-label="Star" onClick={async () => { await supabase.from("ideas").update({ starred: !i.starred }).eq("id", i.id); refresh(); }}>
                 <Star className={cn("h-4 w-4", i.starred ? "fill-primary text-primary" : "text-muted-foreground")} />
-              </button>
-              <button aria-label="Delete" onClick={async () => { await supabase.from("ideas").delete().eq("id", i.id); refresh(); }}>
+              </Button>
+              <Button variant="ghost" size="icon" className="shrink-0" aria-label="Delete" onClick={async () => { await supabase.from("ideas").delete().eq("id", i.id); refresh(); }}>
                 <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
-              </button>
+              </Button>
             </div>
             <h3 className="mt-3 font-bold">{i.title}</h3>
             {i.notes && <p className="mt-1 text-sm text-muted-foreground">{i.notes}</p>}
@@ -107,6 +112,7 @@ function Ideas() {
         ))}
         {!ideas.length && <p className="text-muted-foreground">No ideas yet — browse the trends for inspiration.</p>}
       </div>
+      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={category} />
     </AppShell>
   );
 }

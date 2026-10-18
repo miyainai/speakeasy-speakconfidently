@@ -139,3 +139,16 @@
 @utility animate-onair {
   animation: onair-pulse 1.4s ease-in-out infinite;
 }
+
+.mobile-navigation {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+.recorder-controls {
+  padding-bottom: max(1rem, env(safe-area-inset-bottom));
+}
+@media (max-width: 767px) {
+  input, textarea, select { font-size: 16px !important; }
+  .app-content h1 { font-size: 1.875rem; line-height: 1.15; }
+  .app-content { overflow-wrap: anywhere; }
+  .app-content > .grid > * { min-width: 0; }
+}

@@ -52,11 +52,11 @@ export function ImportVideoDialog({ open, onOpenChange, category }: { open: bool
             {(Object.keys(PLATFORMS) as Platform[]).map((p) => (
               <button type="button" key={p} onClick={() => setPlatform(p)}
                 className={cn("rounded-full border px-3 py-1 text-sm", platform === p ? "border-ink bg-ink text-ink-foreground" : "bg-background")}>
-                {PLATFORMS[p]!.label}
+                {PLATFORMS[p]?.label}
               </button>
             ))}
           </div>
-          <Input required type="url" placeholder="Link to the video" value={url} onChange={(e) => setUrl(e.target.value)} />
+          <Input required type="url" inputMode="url" autoCapitalize="none" aria-label="Video link" placeholder="Link to the video" value={url} onChange={(e) => setUrl(e.target.value)} />
           <p className="text-xs text-muted-foreground">
             We'll try to grab the title, views, likes and script from the link. If we can't read it, just paste what
             they say below — the analysis still works.
