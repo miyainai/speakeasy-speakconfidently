@@ -10,6 +10,7 @@
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Mobile and desktop use the same routes and account-backed queries; mobile navigation and capture reuse existing features to avoid divergent saved work.
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) — session is in browser storage.
 - The top-level teleprompter page selects saved scripts and opens the existing script-specific recorder — recording stays in one implementation.
 - AI calls go through `src/lib/ai/gateway.server.ts`, called only from auth-protected server functions in `*.functions.ts` — keeps keys server-side.

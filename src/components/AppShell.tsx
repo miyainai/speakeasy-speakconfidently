@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 border-b bg-background/85 backdrop-blur">
         <div className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2 sm:gap-x-6">
           <Logo />
-            <nav className="flex flex-1 items-center gap-1">
+            <nav aria-label="Main navigation" className="hidden flex-1 items-center gap-1 md:flex">
             {NAV.map((n) => (
               <Link
                 key={n.to}
@@ -90,17 +90,27 @@ export function AppShell({ children }: { children: ReactNode }) {
               </Link>
             ))}
           </nav>
-          {isGuest && (
+           <div className="ml-auto flex items-center gap-2 md:ml-0">
+           {isGuest && (
             <Button variant="pop" size="sm" onClick={() => setClaimOpen(true)}>
               <Save /> <span className="hidden sm:inline">Save my progress</span>
             </Button>
           )}
-          <Button variant="ghost" size="sm" onClick={signOut}>
+           <Button variant="ghost" size="sm" onClick={signOut} aria-label="Sign out" title="Sign out">
             <LogOut /> <span className="hidden sm:inline">Sign out</span>
           </Button>
+           </div>
         </div>
       </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">{children}</main>
+      <main className="app-content mx-auto max-w-6xl px-4 pt-6 pb-28 md:py-8">{children}</main>
+      <nav aria-label="Phone navigation" className="mobile-navigation fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t bg-background/95 px-2 pt-2 backdrop-blur md:hidden">
+        {NAV.map((n) => (
+          <Link key={n.to} to={n.to} className="flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-lg px-1 text-[11px] font-semibold text-muted-foreground hover:bg-secondary" activeProps={{ className: "bg-secondary text-primary" }}>
+            <n.icon className="h-5 w-5" />
+            <span>{n.label === "Script studio" ? "Scripts" : n.label === "Idea bank" ? "Ideas" : n.label}</span>
+          </Link>
+        ))}
+      </nav>
 
       <Dialog open={claimOpen} onOpenChange={setClaimOpen}>
         <DialogContent>

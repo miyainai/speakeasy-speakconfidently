@@ -116,14 +116,14 @@ function Recorder() {
   const lines = script.body.split("\n").filter((l) => l.trim());
 
   return (
-    <div className="flex h-screen flex-col bg-ink text-ink-foreground">
-      <div className="flex items-center gap-4 px-4 py-3">
-        <Link to="/studio/$scriptId" params={{ scriptId }} className="flex items-center gap-1 text-sm opacity-80 hover:opacity-100"><ArrowLeft className="h-4 w-4" /> Script</Link>
-        <p className="truncate font-display font-bold">{script.title}</p>
+    <div className="recorder-layout flex h-dvh flex-col bg-ink text-ink-foreground">
+      <div className="flex shrink-0 items-center gap-3 px-4 py-3">
+        <Link to="/studio/$scriptId" params={{ scriptId }} className="flex shrink-0 items-center gap-1 text-sm opacity-80 hover:opacity-100"><ArrowLeft className="h-4 w-4" /> Script</Link>
+        <p className="min-w-0 truncate font-display font-bold">{script.title}</p>
         {recording && <span className="ml-auto flex items-center gap-2 rounded-full bg-primary px-3 py-1 text-xs font-bold"><span className="h-2 w-2 rounded-full bg-primary-foreground animate-onair" /> REC {Math.floor(elapsed / 60)}:{String(elapsed % 60).padStart(2, "0")}</span>}
       </div>
 
-      <div className="relative mx-auto aspect-[9/16] h-full max-h-[calc(100vh-150px)] overflow-hidden rounded-3xl">
+      <div className="relative mx-auto w-full min-h-0 max-w-sm flex-1 overflow-hidden md:w-auto md:aspect-[9/16] md:max-w-none">
         <video ref={videoRef} autoPlay muted playsInline className={cn("absolute inset-0 h-full w-full object-cover", mirror && "-scale-x-100")} />
         <div className="absolute inset-x-0 top-0 h-[55%] bg-gradient-to-b from-ink/85 via-ink/60 to-transparent" />
         <div ref={scrollRef} className="absolute inset-x-0 top-0 h-[55%] overflow-hidden px-6 pt-[20%]">
@@ -141,9 +141,9 @@ function Recorder() {
         <div className="pointer-events-none absolute inset-x-0 top-[20%] h-px bg-primary/60" />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-6 px-4 py-4">
-        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Reading pace · {speed} wpm<span>{delivery.measuredCount ? "From reference insights" : "Default · no measured pace"}</span><Slider aria-label="Reading pace" value={[speed]} min={60} max={300} step={5} onValueChange={(v) => setSpeed(v[0] ?? delivery.wpm)} /></label>
-        <label className="flex w-40 flex-col gap-1 text-xs opacity-80">Text size<Slider value={[size]} min={20} max={56} step={2} onValueChange={(v) => setSize(v[0] ?? 34)} /></label>
+      <div className="recorder-controls flex shrink-0 flex-wrap items-center justify-center gap-x-3 gap-y-4 px-4 py-4 md:gap-6">
+        <label className="flex w-[calc(50%-0.75rem)] max-w-40 flex-col gap-2 text-xs opacity-80">Reading pace · {speed} wpm<span>{delivery.measuredCount ? "From reference insights" : "Default · no measured pace"}</span><Slider aria-label="Reading pace" value={[speed]} min={60} max={300} step={5} onValueChange={(v) => setSpeed(v[0] ?? delivery.wpm)} /></label>
+        <label className="flex w-[calc(50%-0.75rem)] max-w-40 flex-col gap-2 text-xs opacity-80">Text size<Slider aria-label="Text size" value={[size]} min={20} max={56} step={2} onValueChange={(v) => setSize(v[0] ?? 34)} /></label>
         <Button variant="secondary" size="icon" onClick={() => setMirror(!mirror)} aria-label="Mirror"><FlipHorizontal /></Button>
         <Button variant="secondary" size="icon" onClick={() => setScrolling(!scrolling)} aria-label="Play or pause scroll">{scrolling ? <Pause /> : <Play />}</Button>
         {recording ? (

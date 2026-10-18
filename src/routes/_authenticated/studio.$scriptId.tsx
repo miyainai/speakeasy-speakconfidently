@@ -53,7 +53,7 @@ function ScriptPage() {
     <AppShell>
       <Link to="/studio" search={{}} className="flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"><ArrowLeft className="h-4 w-4" /> Studio</Link>
       <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-        <h1 className="max-w-2xl text-3xl font-extrabold">{script.title}</h1>
+        <h1 className="max-w-2xl break-words text-3xl font-extrabold">{script.title}</h1>
         <div className="flex gap-2">
           <Button variant="outline" onClick={save}><Save /> Save</Button>
           <Button asChild variant="pop" onClick={save}>
@@ -64,7 +64,7 @@ function ScriptPage() {
       <p className="mt-1 text-sm text-muted-foreground">{words} words · about {Math.round((words / delivery.wpm) * 10) / 10} min · {delivery.wpm} wpm {delivery.measuredCount ? "from reference videos" : "default pace"}</p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.5fr_1fr]">
-        <Textarea value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[560px] rounded-3xl bg-card p-6 text-base leading-relaxed shadow-card" />
+        <Textarea aria-label="Script text" value={body} onChange={(e) => setBody(e.target.value)} className="min-h-[360px] rounded-3xl bg-card p-4 text-base leading-relaxed shadow-card md:min-h-[560px] md:p-6" />
         <div className="space-y-4">
           <div className="rounded-3xl border bg-card p-5 shadow-card">
             <p className="font-semibold">🎬 Edit prompts</p>
