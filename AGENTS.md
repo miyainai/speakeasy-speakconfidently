@@ -14,6 +14,7 @@
 - Signed-in pages live under `src/routes/_authenticated/` (client-only gate) — session is in browser storage.
 - The top-level teleprompter page selects saved scripts and opens the existing script-specific recorder — recording stays in one implementation.
 - AI calls go through `src/lib/ai/gateway.server.ts`, called only from auth-protected server functions in `*.functions.ts` — keeps keys server-side.
+- Script writing separates original transcript evidence from secondary analysis through `reference-writing.ts`; the first available transcript in reference order anchors language so missing transcripts cannot masquerade as observed speech.
 - Trend videos are stored in the `trend_videos` table with an `analysis` JSON column; scripts reference them via `source_video_ids` — so scripts can cite real examples.
 - Video collections are user-owned rows; explicit script references override automatic category selection and are persisted as source video IDs so writing and recording use the same evidence.
 - The studio reference library browses all account-accessible trend videos; collections are an optional filter, and transcript viewing never substitutes captions for spoken words.

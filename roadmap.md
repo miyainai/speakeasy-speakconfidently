@@ -1,4 +1,5 @@
 # Speakeasy roadmap
+- [ ] Prioritize original transcript language over generated summaries in writing; test evidence selection and generate a script with a real stored transcript
 - [x] Browse all saved videos as references and view original transcripts in the studio; verified 19-video library, selection, search, unavailable-transcript message and phone layout
 - [x] Collect favorite videos and select their style/pace as script references; verified collection reload, selected-reference generation, saved source citation and matching recorder pace; rule tests pass
 - [x] Locate the video in the user's Study screenshot; verify its analysis and note, add an Added videos filter and open analysis after saving
