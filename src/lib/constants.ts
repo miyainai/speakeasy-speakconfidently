@@ -50,6 +50,7 @@ export type VideoAnalysis = {
   phrasing?: string;
   effects?: string[];
   why?: string;
+  note?: string;
 };
 
 export type EditCue = { time: string; cue: string; prompt: string };
