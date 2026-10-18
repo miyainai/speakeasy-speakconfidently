@@ -7,13 +7,13 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import { PLATFORMS } from "@/lib/constants";
+import { PLATFORMS, categoryLabel } from "@/lib/constants";
 import { importVideo } from "@/lib/trends.functions";
 import { cn } from "@/lib/utils";
 
 type Platform = "tiktok" | "youtube" | "instagram";
 
-export function ImportVideoDialog({ open, onOpenChange, category }: { open: boolean; onOpenChange: (o: boolean) => void; category: string }) {
+export function ImportVideoDialog({ open, onOpenChange, category, onAdded }: { open: boolean; onOpenChange: (o: boolean) => void; category: string; onAdded?: (url: string) => void }) {
   const [platform, setPlatform] = useState<Platform>("tiktok");
   const [url, setUrl] = useState("");
   const [title, setTitle] = useState("");
@@ -32,9 +32,10 @@ export function ImportVideoDialog({ open, onOpenChange, category }: { open: bool
     setBusy(true);
     try {
       await run({ data: { url, category, platform, title, transcript, note, views: num(views), likes: num(likes), durationSeconds: num(duration) } });
-      toast.success("Video analysed and added");
       await qc.invalidateQueries({ queryKey: ["trends"] });
+      toast.success(`Video saved to ${categoryLabel(category)}`);
       onOpenChange(false);
+      onAdded?.(url);
       setUrl(""); setTitle(""); setTranscript(""); setNote(""); setViews(""); setLikes(""); setDuration("");
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Couldn't add video");
@@ -47,6 +48,7 @@ export function ImportVideoDialog({ open, onOpenChange, category }: { open: bool
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
         <DialogHeader><DialogTitle className="font-display text-2xl">Add a video you loved</DialogTitle></DialogHeader>
+        <p className="text-sm font-medium">Saving to {categoryLabel(category)}</p>
         <form onSubmit={submit} className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {(Object.keys(PLATFORMS) as Platform[]).map((p) => (

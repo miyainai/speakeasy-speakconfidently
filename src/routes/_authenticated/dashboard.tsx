@@ -45,6 +45,7 @@ function Dashboard() {
   const [open, setOpen] = useState<Video | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [importing, setImporting] = useState(false);
+  const [onlyMine, setOnlyMine] = useState(false);
   const qc = useQueryClient();
   const refresh = useServerFn(refreshTrends);
   const { data: refreshes } = useQuery({
@@ -72,9 +73,10 @@ function Dashboard() {
 
   const list = useMemo(() => {
     let l = cat === "all" ? videos : videos.filter((v) => v.category === cat);
+    if (onlyMine) l = l.filter((v) => v.added_by === profile?.id);
     if (weekOnly) l = l.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo);
     return l.slice(0, 100);
-  }, [videos, cat, weekOnly, weekAgo]);
+  }, [videos, cat, onlyMine, profile?.id, weekOnly, weekAgo]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
@@ -111,6 +113,11 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        <Button variant={onlyMine ? "ink" : "outline"} aria-pressed={onlyMine} onClick={() => {
+          setOnlyMine((value) => !value);
+          setCat("all");
+          setWeekOnly(false);
+        }}>My added videos</Button>
         <button onClick={() => setCat("all")}
           className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
             cat === "all" ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-ink")}>
@@ -180,7 +187,7 @@ function Dashboard() {
             </button>
           );
         })}
-        {!list.length && <p className="text-muted-foreground">No videos in this topic yet.</p>}
+         {!list.length && <p className="text-muted-foreground">{onlyMine ? "You haven't added any videos in this topic yet." : "No videos in this topic yet."}</p>}
       </div>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
@@ -188,7 +195,14 @@ function Dashboard() {
           {open && <Breakdown v={open} />}
         </DialogContent>
       </Dialog>
-      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat === "all" ? (profile?.topics?.[0] ?? "career") : cat} />
+      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat === "all" ? (profile?.topics?.[0] ?? "career") : cat} onAdded={(url) => {
+        const saved = qc.getQueryData(trendsQuery.queryKey)?.find((video) => video.url === url);
+        if (!saved) return;
+        setCat(saved.category);
+        setWeekOnly(false);
+        setOnlyMine(false);
+        setOpen(saved);
+      }} />
     </AppShell>
   );
 }
