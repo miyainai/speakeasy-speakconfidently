@@ -16,6 +16,7 @@
 - AI calls go through `src/lib/ai/gateway.server.ts`, called only from auth-protected server functions in `*.functions.ts` — keeps keys server-side.
 - Trend videos are stored in the `trend_videos` table with an `analysis` JSON column; scripts reference them via `source_video_ids` — so scripts can cite real examples.
 - Video collections are user-owned rows; explicit script references override automatic category selection and are persisted as source video IDs so writing and recording use the same evidence.
+- The studio reference library browses all account-accessible trend videos; collections are an optional filter, and transcript viewing never substitutes captions for spoken words.
 - Script generation, duration estimates, and recorder pace share `delivery-insights.ts`; use transcript-backed reference medians and measured text height so reading speed follows the same evidence across the workflow.
 - Trend scraping lives in `src/lib/trends.server.ts` (Apify via connector gateway); the scheduled route under `src/routes/api/public/jobs/` refreshes the stalest topics — spreads scraping cost.
 - User-supplied TikTok links use the fetch-only `tiktok-direct.server.ts` reader before a single Apify fallback; validate every redirect and caption host to prevent arbitrary server requests.

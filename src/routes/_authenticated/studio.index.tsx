@@ -4,7 +4,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Bookmark, ExternalLink, Loader2, Wand2 } from "lucide-react";
+import { Bookmark, ExternalLink, Loader2, ScrollText, Wand2 } from "lucide-react";
+import { VideoScriptDialog } from "@/components/VideoScriptDialog";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -64,6 +65,10 @@ function Studio() {
   const { data: collections } = useSuspenseQuery(collectionsQuery);
   const { data: videos } = useSuspenseQuery(trendsQuery);
   const [selectedIds, setSelectedIds] = useState<string[]>(reference ? [reference] : []);
+  const [videoSearch, setVideoSearch] = useState("");
+  const [videoScope, setVideoScope] = useState("all");
+  const [videoCategory, setVideoCategory] = useState("all");
+  const [scriptVideo, setScriptVideo] = useState<(typeof videos)[number] | null>(null);
   const idea = ideas.find((i) => i.id === ideaId);
   const [topic, setTopic] = useState(idea?.title ?? "");
   const [notes, setNotes] = useState(idea?.notes ?? "");
@@ -78,7 +83,11 @@ function Studio() {
   const qc = useQueryClient();
   const references = selectInsightVideos(videos, category, style, selectedIds);
   const delivery = deliveryInsights(references);
-  const selectableVideos = videos.filter((v) => selectedIds.includes(v.id) || collections.some((item) => item.video_id === v.id));
+  const selectableVideos = videos.filter((v) =>
+    (videoScope === "all" || collections.some((item) => item.video_id === v.id)) &&
+    (videoCategory === "all" || v.category === videoCategory) &&
+    `${v.title} ${v.creator ?? ""} ${v.style ?? ""}`.toLowerCase().includes(videoSearch.trim().toLowerCase())
+  );
 
   function toggleReference(id: string) {
     setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : current.length < 4 ? [...current, id] : current);
@@ -124,17 +133,31 @@ function Studio() {
               <Checkbox checked={!selectedIds.length} onCheckedChange={(checked) => { if (checked) setSelectedIds([]); }} />
               Use top videos in {categoryLabel(category).toLowerCase()}
             </label>
+            <div className="flex flex-wrap gap-2" aria-label="Reference library">
+              <Button size="sm" variant={videoScope === "all" ? "ink" : "outline"} aria-pressed={videoScope === "all"} onClick={() => setVideoScope("all")}>All videos ({videos.length})</Button>
+              <Button size="sm" variant={videoScope === "collected" ? "ink" : "outline"} aria-pressed={videoScope === "collected"} onClick={() => setVideoScope("collected")}><Bookmark /> Collected</Button>
+            </div>
+            <Input aria-label="Search reference videos" placeholder="Search videos, creators or styles" value={videoSearch} onChange={(e) => setVideoSearch(e.target.value)} />
+            <select aria-label="Reference topic" value={videoCategory} onChange={(e) => setVideoCategory(e.target.value)} className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm">
+              <option value="all">All topics</option>
+              {CATEGORIES.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
+            </select>
+            <div className="max-h-96 overflow-y-auto" aria-label="Available reference videos">
             {selectableVideos.map((v) => (
               <div key={v.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
                 <Checkbox id={`reference-${v.id}`} checked={selectedIds.includes(v.id)} disabled={!selectedIds.includes(v.id) && selectedIds.length >= 4} onCheckedChange={() => toggleReference(v.id)} />
                 <label htmlFor={`reference-${v.id}`} className="min-w-0 flex-1 cursor-pointer text-sm">
                   <span className="block font-medium break-words">{v.title}</span>
                   <span className="text-xs text-muted-foreground">{v.style} · {categoryLabel(v.category)}{selectedIds[0] === v.id ? " · Primary style" : ""}</span>
+                  <span className="block text-xs text-muted-foreground">{v.transcript?.trim() ? "Transcript available" : "Transcript unavailable"}</span>
                 </label>
+                <Button variant="ghost" size="icon" title="View full script" aria-label={`View full script: ${v.title}`} onClick={() => setScriptVideo(v)}><ScrollText className="size-4" /></Button>
                 {v.url && <a href={v.url} target="_blank" rel="noreferrer" aria-label={`Watch original: ${v.title}`} className="text-primary"><ExternalLink className="size-4" /></a>}
               </div>
             ))}
-            {!selectableVideos.length && <Link to="/dashboard" className="text-sm font-medium text-primary hover:underline">Find videos to collect</Link>}
+            {!selectableVideos.length && <p className="py-3 text-sm text-muted-foreground">No videos match these filters.</p>}
+            </div>
+            {selectedIds.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Selected references">{references.map((v) => <Button key={v.id} variant="outline" size="sm" className="h-auto max-w-full whitespace-normal text-left" onClick={() => toggleReference(v.id)} aria-label={`Remove reference: ${v.title}`}>{v.title} ×</Button>)}</div>}
             <p className="text-sm font-semibold">Target pace: {delivery.wpm} wpm <span className="font-normal text-muted-foreground">{delivery.measuredCount ? `· measured from ${delivery.measuredCount} reference${delivery.measuredCount === 1 ? "" : "s"}` : "· default, no reliable transcript pace"}</span></p>
           </section>
           <Button variant="pop" size="lg" className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3" onClick={go} disabled={busy}>
@@ -171,6 +194,7 @@ function Studio() {
           <p className="text-xs text-muted-foreground">Scripts borrow hooks, structure and pacing from top {categoryLabel(category).toLowerCase()} videos on the trends board.</p>
         </div>
       </div>
+      <VideoScriptDialog video={scriptVideo} onClose={() => setScriptVideo(null)} />
     </AppShell>
   );
 }
