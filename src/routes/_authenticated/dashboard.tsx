@@ -188,7 +188,7 @@ function Dashboard() {
           {open && <Breakdown v={open} />}
         </DialogContent>
       </Dialog>
-      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat} />
+      <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat === "all" ? (profile?.topics?.[0] ?? "career") : cat} />
     </AppShell>
   );
 }
@@ -219,6 +219,12 @@ function Breakdown({ v }: { v: Video }) {
           <div className="flex flex-wrap gap-2">{a.effects?.map((e) => <span key={e} className="rounded-full bg-secondary px-2.5 py-1">{e}</span>)}</div>
         </Row>
         <div className="rounded-2xl bg-highlight p-4 text-highlight-foreground"><p className="font-semibold">Why it worked</p><p className="mt-1">{a.why}</p></div>
+        {a.note && (
+          <div className="rounded-2xl border border-primary/40 bg-primary/5 p-4">
+            <p className="font-semibold">📝 Your note</p>
+            <p className="mt-1 text-muted-foreground">{a.note}</p>
+          </div>
+        )}
         {v.transcript && (
           <details className="rounded-2xl bg-secondary p-4"><summary className="cursor-pointer font-semibold">Full script</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{v.transcript}</p></details>
         )}
