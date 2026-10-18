@@ -6,6 +6,16 @@ const video = (id: string, category: string, style: string, words = 180) => ({
 });
 
 describe("Insight-driven delivery", () => {
+  it("uses only explicitly selected references across categories, in selection order", () => {
+    const refs = selectInsightVideos([video("auto", "tech", "tutorial"), video("chosen", "beauty", "storytime"), video("second", "career", "list")], "tech", "tutorial", ["second", "chosen", "second"]);
+    expect(refs.map((ref) => ref.id)).toEqual(["second", "chosen"]);
+  });
+
+  it("derives new script pace from selected references rather than automatic category references", () => {
+    const refs = selectInsightVideos([video("auto", "tech", "tutorial", 100), video("chosen", "beauty", "storytime", 220)], "tech", "tutorial", ["chosen"]);
+    expect(deliveryInsights(refs)).toEqual({ wpm: 220, measuredCount: 1 });
+  });
+
   it("uses the selected category and prefers the selected script style", () => {
     const refs = selectInsightVideos([video("other", "beauty", "tutorial"), video("story", "tech", "storytime"), video("match", "tech", "tutorial")], "tech", "tutorial");
     expect(refs.map((ref) => ref.id)).toEqual(["match", "story"]);

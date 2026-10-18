@@ -7,7 +7,13 @@ export type InsightVideo = {
   duration_seconds: number;
 };
 
-export function selectInsightVideos<T extends InsightVideo>(videos: T[], category: string, style: string): T[] {
+export function selectInsightVideos<T extends InsightVideo>(videos: T[], category: string, style: string, selectedIds: string[] = []): T[] {
+  if (selectedIds.length) {
+    return [...new Set(selectedIds)].flatMap((id) => {
+      const video = videos.find((item) => item.id === id);
+      return video ? [video] : [];
+    });
+  }
   const categoryVideos = videos.filter((video) => video.category === category);
   return [
     ...categoryVideos.filter((video) => video.style === style),

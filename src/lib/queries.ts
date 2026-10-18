@@ -26,6 +26,16 @@ export const trendsQuery = queryOptions({
   },
 });
 
+export const collectionsQuery = queryOptions({
+  queryKey: ["video-collections"],
+  queryFn: async () => {
+    const id = await uid();
+    const { data, error } = await supabase.from("video_collections").select("video_id,created_at").eq("user_id", id).order("created_at", { ascending: false });
+    if (error) throw error;
+    return data;
+  },
+});
+
 export const ideasQuery = queryOptions({
   queryKey: ["ideas"],
   queryFn: async () => {
