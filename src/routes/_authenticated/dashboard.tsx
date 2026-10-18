@@ -73,10 +73,10 @@ function Dashboard() {
 
   const list = useMemo(() => {
     let l = cat === "all" ? videos : videos.filter((v) => v.category === cat);
-    if (onlyMine) l = l.filter((v) => v.added_by === profile?.id);
+    if (onlyMine) l = l.filter((v) => v.source === "imported");
     if (weekOnly) l = l.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo);
     return l.slice(0, 100);
-  }, [videos, cat, onlyMine, profile?.id, weekOnly, weekAgo]);
+  }, [videos, cat, onlyMine, weekOnly, weekAgo]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
@@ -117,7 +117,7 @@ function Dashboard() {
           setOnlyMine((value) => !value);
           setCat("all");
           setWeekOnly(false);
-        }}>My added videos</Button>
+        }}>Added videos</Button>
         <button onClick={() => setCat("all")}
           className={cn("rounded-full border-2 px-4 py-1.5 text-sm font-medium",
             cat === "all" ? "border-ink bg-ink text-ink-foreground" : "border-border bg-card hover:border-ink")}>
@@ -187,7 +187,7 @@ function Dashboard() {
             </button>
           );
         })}
-         {!list.length && <p className="text-muted-foreground">{onlyMine ? "You haven't added any videos in this topic yet." : "No videos in this topic yet."}</p>}
+         {!list.length && <p className="text-muted-foreground">{onlyMine ? "No added videos in this topic yet." : "No videos in this topic yet."}</p>}
       </div>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
