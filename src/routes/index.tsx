@@ -78,7 +78,7 @@ function Index() {
           </div>
         </div>
         <div className="relative">
-          <div className="absolute -inset-3 -rotate-2 rounded-[2rem] bg-highlight" />
+           <div className="absolute -inset-1 -rotate-1 rounded-[2rem] bg-highlight md:-inset-3 md:-rotate-2" />
           <img src={hero} alt="Creator speaking confidently to a phone on a tripod" width={1024} height={1216} className="relative rounded-[1.75rem] border-2 border-ink object-cover shadow-pop" />
           <div className="absolute -bottom-5 left-6 rounded-2xl border-2 border-ink bg-card px-4 py-3 shadow-pop">
             <p className="text-xs text-muted-foreground">Your pace</p>
