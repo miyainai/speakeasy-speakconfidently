@@ -4,18 +4,20 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
 import { z } from "zod";
-import { Loader2, Wand2 } from "lucide-react";
+import { Bookmark, ExternalLink, Loader2, Wand2 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
 import { CATEGORIES, HOOKS, STYLES, TONES, categoryLabel } from "@/lib/constants";
-import { ideasQuery, profileQuery, scriptsQuery } from "@/lib/queries";
+import { collectionsQuery, ideasQuery, profileQuery, scriptsQuery, trendsQuery } from "@/lib/queries";
+import { deliveryInsights, selectInsightVideos } from "@/lib/delivery-insights";
 import { generateScript } from "@/lib/scripts.functions";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/studio/")({
-  validateSearch: z.object({ idea: z.string().optional() }),
+  validateSearch: z.object({ idea: z.string().optional(), reference: z.string().uuid().optional() }),
   head: () => ({
     meta: [
       { property: "og:type", content: "website" },
@@ -31,6 +33,8 @@ export const Route = createFileRoute("/_authenticated/studio/")({
       context.queryClient.ensureQueryData(ideasQuery),
       context.queryClient.ensureQueryData(scriptsQuery),
       context.queryClient.ensureQueryData(profileQuery),
+      context.queryClient.ensureQueryData(collectionsQuery),
+      context.queryClient.ensureQueryData(trendsQuery),
     ]);
   },
   component: Studio,
@@ -53,10 +57,13 @@ function Chips<T extends string>({ label, options, value, onChange }: { label: s
 }
 
 function Studio() {
-  const { idea: ideaId } = Route.useSearch();
+  const { idea: ideaId, reference } = Route.useSearch();
   const { data: ideas } = useSuspenseQuery(ideasQuery);
   const { data: scripts } = useSuspenseQuery(scriptsQuery);
   const { data: profile } = useSuspenseQuery(profileQuery);
+  const { data: collections } = useSuspenseQuery(collectionsQuery);
+  const { data: videos } = useSuspenseQuery(trendsQuery);
+  const [selectedIds, setSelectedIds] = useState<string[]>(reference ? [reference] : []);
   const idea = ideas.find((i) => i.id === ideaId);
   const [topic, setTopic] = useState(idea?.title ?? "");
   const [notes, setNotes] = useState(idea?.notes ?? "");
@@ -69,12 +76,19 @@ function Studio() {
   const gen = useServerFn(generateScript);
   const navigate = useNavigate();
   const qc = useQueryClient();
+  const references = selectInsightVideos(videos, category, style, selectedIds);
+  const delivery = deliveryInsights(references);
+  const selectableVideos = videos.filter((v) => selectedIds.includes(v.id) || collections.some((item) => item.video_id === v.id));
+
+  function toggleReference(id: string) {
+    setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : current.length < 4 ? [...current, id] : current);
+  }
 
   async function go() {
     if (topic.trim().length < 2) { toast.error("Add a topic first"); return; }
     setBusy(true);
     try {
-      const { id } = await gen({ data: { topic, notes, category, lengthMinutes: parseInt(length), style, tone, hook, ideaId: idea?.id ?? null } });
+      const { id } = await gen({ data: { topic, notes, category, lengthMinutes: parseInt(length), style, tone, hook, ideaId: idea?.id ?? null, referenceVideoIds: selectedIds } });
       await qc.invalidateQueries({ queryKey: ["scripts"] });
       navigate({ to: "/studio/$scriptId", params: { scriptId: id } });
     } catch (e) {
@@ -98,9 +112,31 @@ function Studio() {
           </div>
           <Chips label="Topic" options={CATEGORIES.map((c) => c.id)} value={category} onChange={setCategory} />
           <Chips label="Length" options={["2 min", "3 min", "4 min"] as const} value={length as "3 min"} onChange={setLength} />
-          <Chips label="Style" options={STYLES} value={style as (typeof STYLES)[number]} onChange={setStyle} />
+          {selectedIds.length ? <p className="text-sm"><span className="font-semibold">Reference style:</span> {references[0]?.style ?? "Selected video"} · primary reference: {references[0]?.title}</p> : <Chips label="Style" options={STYLES} value={style as (typeof STYLES)[number]} onChange={setStyle} />}
           <Chips label="Tone" options={TONES} value={tone as (typeof TONES)[number]} onChange={setTone} />
           <Chips label="Hook" options={HOOKS} value={hook as (typeof HOOKS)[number]} onChange={setHook} />
+          <section aria-label="Video references" className="space-y-3 border-t pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h2 className="flex items-center gap-2 font-semibold"><Bookmark className="size-4" /> Reference videos</h2>
+              <span className="text-xs text-muted-foreground">{selectedIds.length}/4 selected</span>
+            </div>
+            <label className="flex items-center gap-3 text-sm">
+              <Checkbox checked={!selectedIds.length} onCheckedChange={(checked) => { if (checked) setSelectedIds([]); }} />
+              Use top videos in {categoryLabel(category).toLowerCase()}
+            </label>
+            {selectableVideos.map((v) => (
+              <div key={v.id} className="flex items-start gap-3 border-b py-3 last:border-b-0">
+                <Checkbox id={`reference-${v.id}`} checked={selectedIds.includes(v.id)} disabled={!selectedIds.includes(v.id) && selectedIds.length >= 4} onCheckedChange={() => toggleReference(v.id)} />
+                <label htmlFor={`reference-${v.id}`} className="min-w-0 flex-1 cursor-pointer text-sm">
+                  <span className="block font-medium break-words">{v.title}</span>
+                  <span className="text-xs text-muted-foreground">{v.style} · {categoryLabel(v.category)}{selectedIds[0] === v.id ? " · Primary style" : ""}</span>
+                </label>
+                {v.url && <a href={v.url} target="_blank" rel="noreferrer" aria-label={`Watch original: ${v.title}`} className="text-primary"><ExternalLink className="size-4" /></a>}
+              </div>
+            ))}
+            {!selectableVideos.length && <Link to="/dashboard" className="text-sm font-medium text-primary hover:underline">Find videos to collect</Link>}
+            <p className="text-sm font-semibold">Target pace: {delivery.wpm} wpm <span className="font-normal text-muted-foreground">{delivery.measuredCount ? `· measured from ${delivery.measuredCount} reference${delivery.measuredCount === 1 ? "" : "s"}` : "· default, no reliable transcript pace"}</span></p>
+          </section>
           <Button variant="pop" size="lg" className="h-auto min-h-12 max-w-full whitespace-normal px-4 py-3" onClick={go} disabled={busy}>
             {busy ? <><Loader2 className="animate-spin" /> Studying top videos & writing…</> : <><Wand2 /> Write my script</>}
           </Button>

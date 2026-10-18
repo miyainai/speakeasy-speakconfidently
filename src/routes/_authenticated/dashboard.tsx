@@ -1,17 +1,18 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Eye, Heart, Clock, Gauge, Sparkles, RefreshCw, ExternalLink, Plus, Loader2, ScrollText, Copy } from "lucide-react";
+import { Eye, Heart, Clock, Gauge, Sparkles, RefreshCw, ExternalLink, Plus, Loader2, ScrollText, Copy, Bookmark } from "lucide-react";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { refreshTrends } from "@/lib/trends.functions";
 import { ImportVideoDialog } from "@/components/ImportVideoDialog";
+import { CollectVideoButton } from "@/components/CollectVideoButton";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { CATEGORIES, PLATFORMS, formatCount, formatDuration, type VideoAnalysis } from "@/lib/constants";
-import { profileQuery, trendsQuery } from "@/lib/queries";
+import { collectionsQuery, profileQuery, trendsQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -28,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
   loader: async ({ context }) => {
     const profile = await context.queryClient.ensureQueryData(profileQuery);
     if (!profile?.onboarded) throw redirect({ to: "/onboarding" });
-    await context.queryClient.ensureQueryData(trendsQuery);
+    await Promise.all([context.queryClient.ensureQueryData(trendsQuery), context.queryClient.ensureQueryData(collectionsQuery)]);
   },
   component: Dashboard,
 });
@@ -41,6 +42,8 @@ function useTrends() {
 function Dashboard() {
   const { data: profile } = useSuspenseQuery(profileQuery);
   const videos = useTrends();
+  const { data: collections } = useSuspenseQuery(collectionsQuery);
+  const [onlyCollected, setOnlyCollected] = useState(false);
   const [cat, setCat] = useState<string>(profile?.topics?.[0] ?? "career");
   const [open, setOpen] = useState<Video | null>(null);
   const [refreshing, setRefreshing] = useState(false);
@@ -74,9 +77,10 @@ function Dashboard() {
   const list = useMemo(() => {
     let l = cat === "all" ? videos : videos.filter((v) => v.category === cat);
     if (onlyMine) l = l.filter((v) => v.source === "imported");
+    if (onlyCollected) l = l.filter((v) => collections.some((item) => item.video_id === v.id));
     if (weekOnly) l = l.filter((v) => new Date(v.fetched_at).getTime() >= weekAgo);
     return l.slice(0, 100);
-  }, [videos, cat, onlyMine, weekOnly, weekAgo]);
+  }, [videos, cat, onlyMine, onlyCollected, collections, weekOnly, weekAgo]);
   const stats = useMemo(() => {
     if (!list.length) return null;
     const a = list.map((v) => v.analysis as VideoAnalysis);
@@ -113,8 +117,12 @@ function Dashboard() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
+        <Button variant={onlyCollected ? "ink" : "outline"} aria-pressed={onlyCollected} onClick={() => {
+          setOnlyCollected((value) => !value); setOnlyMine(false); setCat("all"); setWeekOnly(false);
+        }}><Bookmark /> Collected videos</Button>
         <Button variant={onlyMine ? "ink" : "outline"} aria-pressed={onlyMine} onClick={() => {
           setOnlyMine((value) => !value);
+          setOnlyCollected(false);
           setCat("all");
           setWeekOnly(false);
         }}>Added videos</Button>
@@ -169,14 +177,14 @@ function Dashboard() {
           const a = v.analysis as VideoAnalysis;
           const p = PLATFORMS[v.platform];
           return (
-            <button key={v.id} onClick={() => setOpen(v)} className="rounded-3xl border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-ink">
+            <article key={v.id} className="rounded-3xl border bg-card p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-ink">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="font-display text-lg font-extrabold text-primary">#{i + 1}</span>
                 <span className={cn("rounded-full px-2.5 py-0.5 text-xs font-semibold", p?.className)}>{p?.label ?? v.platform}</span>
                 <span className="rounded-full bg-secondary px-2.5 py-0.5 text-xs">{v.style}</span>
                 <span className="ml-auto text-xs text-muted-foreground">{v.source === "starter" ? "starter example" : v.source === "imported" ? "added by creator" : v.creator}</span>
               </div>
-              <h3 className="mt-3 text-lg font-bold leading-snug">{v.title}</h3>
+              <h3 className="mt-3 text-lg font-bold leading-snug"><Button variant="ghost" onClick={() => setOpen(v)} className="h-auto w-full justify-start whitespace-normal p-0 text-left text-lg font-bold leading-snug">{v.title}</Button></h3>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">🎣 {a.hook}</p>
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{formatCount(v.views)}</span>
@@ -184,10 +192,14 @@ function Dashboard() {
                 <span className="flex items-center gap-1"><Clock className="h-4 w-4" />{formatDuration(v.duration_seconds)}</span>
                 {a.wpm ? <span className="flex items-center gap-1"><Gauge className="h-4 w-4" />{a.wpm} wpm</span> : null}
               </div>
-            </button>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <Button variant="outline" size="sm" onClick={() => setOpen(v)}><Sparkles /> Analysis & script</Button>
+                <CollectVideoButton videoId={v.id} />
+              </div>
+            </article>
           );
         })}
-         {!list.length && <p className="text-muted-foreground">{onlyMine ? "No added videos in this topic yet." : "No videos in this topic yet."}</p>}
+         {!list.length && <p className="text-muted-foreground">{onlyCollected ? "No collected videos in this topic yet." : onlyMine ? "No added videos in this topic yet." : "No videos in this topic yet."}</p>}
       </div>
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
@@ -201,6 +213,7 @@ function Dashboard() {
         setCat(saved.category);
         setWeekOnly(false);
         setOnlyMine(false);
+        setOnlyCollected(false);
         setOpen(saved);
       }} />
     </AppShell>
@@ -235,6 +248,8 @@ function Breakdown({ v }: { v: Video }) {
     <>
       <DialogHeader><DialogTitle className="font-display text-2xl">{v.title}</DialogTitle></DialogHeader>
       <div className="flex flex-wrap gap-2">
+        <CollectVideoButton videoId={v.id} />
+        <Button asChild variant="outline"><Link to="/studio" search={{ reference: v.id }}><Sparkles /> Use this style</Link></Button>
         <Button variant={showScript ? "outline" : "ink"} aria-pressed={!showScript} onClick={() => setShowScript(false)}><Sparkles /> Analysis</Button>
         <Button variant={showScript ? "ink" : "outline"} aria-pressed={showScript} onClick={() => setShowScript(true)}><ScrollText /> View full script</Button>
       </div>
