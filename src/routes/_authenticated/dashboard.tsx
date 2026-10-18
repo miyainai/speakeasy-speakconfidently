@@ -1,6 +1,6 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
-import { Eye, Heart, Clock, Gauge, Sparkles, RefreshCw, ExternalLink, Plus, Loader2 } from "lucide-react";
+import { Eye, Heart, Clock, Gauge, Sparkles, RefreshCw, ExternalLink, Plus, Loader2, ScrollText, Copy } from "lucide-react";
 import { useQuery, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -192,7 +192,7 @@ function Dashboard() {
 
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(null)}>
         <DialogContent className="max-h-[85vh] overflow-y-auto sm:max-w-xl">
-          {open && <Breakdown v={open} />}
+          {open && <Breakdown key={open.id} v={open} />}
         </DialogContent>
       </Dialog>
       <ImportVideoDialog open={importing} onOpenChange={setImporting} category={cat === "all" ? (profile?.topics?.[0] ?? "career") : cat} onAdded={(url) => {
@@ -218,10 +218,39 @@ function Stat({ icon: Icon, label, value }: { icon: typeof Clock; label: string;
 
 function Breakdown({ v }: { v: Video }) {
   const a = v.analysis as VideoAnalysis;
+  const [showScript, setShowScript] = useState(false);
+  const transcript = v.transcript?.trim();
+
+  async function copyScript() {
+    if (!transcript) return;
+    try {
+      await navigator.clipboard.writeText(transcript);
+      toast.success("Script copied");
+    } catch {
+      toast.error("Couldn't copy the script. You can select the text instead.");
+    }
+  }
+
   return (
     <>
       <DialogHeader><DialogTitle className="font-display text-2xl">{v.title}</DialogTitle></DialogHeader>
-      <div className="space-y-4 text-sm">
+      <div className="flex flex-wrap gap-2">
+        <Button variant={showScript ? "outline" : "ink"} aria-pressed={!showScript} onClick={() => setShowScript(false)}><Sparkles /> Analysis</Button>
+        <Button variant={showScript ? "ink" : "outline"} aria-pressed={showScript} onClick={() => setShowScript(true)}><ScrollText /> View full script</Button>
+      </div>
+      {showScript ? (
+        <section aria-label="Full video script" className="space-y-3 text-sm">
+          <div className="flex items-center justify-between gap-3">
+            <h3 className="font-semibold">Full script</h3>
+            {transcript && <Button variant="ghost" size="sm" onClick={copyScript}><Copy /> Copy script</Button>}
+          </div>
+          {transcript ? (
+            <p className="select-text whitespace-pre-wrap break-words leading-relaxed">{transcript}</p>
+          ) : (
+            <p className="text-muted-foreground">A full transcript isn't available for this video. {v.caption ? "Only the creator's caption was retrieved, not the spoken script." : "The spoken script wasn't retrieved."}</p>
+          )}
+        </section>
+      ) : <div className="space-y-4 text-sm">
         <Row t="🎣 Hook (first 3 seconds)">{a.hook}</Row>
         <Row t="🧱 Structure">
           <ol className="list-decimal space-y-0.5 pl-5">{a.structure?.map((s) => <li key={s}>{s}</li>)}</ol>
@@ -239,11 +268,8 @@ function Breakdown({ v }: { v: Video }) {
             <p className="mt-1 text-muted-foreground">{a.note}</p>
           </div>
         )}
-        {v.transcript && (
-          <details className="rounded-2xl bg-secondary p-4"><summary className="cursor-pointer font-semibold">Full script</summary><p className="mt-2 whitespace-pre-wrap text-muted-foreground">{v.transcript}</p></details>
-        )}
-        {v.url && <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 font-semibold text-primary hover:underline">Watch original <ExternalLink className="h-4 w-4" /></a>}
-      </div>
+      </div>}
+      {v.url && <a href={v.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline">Watch original <ExternalLink className="h-4 w-4" /></a>}
     </>
   );
 }
