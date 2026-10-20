@@ -1,5 +1,6 @@
 # Speakeasy roadmap
 - [ ] Add a computer-run open-source downloader/transcriber without per-transcript fees; provide setup instructions and verify local processing
+- [ ] Make the local tool approachable with a choose-video window, visible progress, transcript copying, and plain-language setup/use instructions
 - [x] Retrieve spoken transcripts on video import with accessible-audio fallback; verified the homework Reel's audio transcript persisted after reload; second Reel audio was inaccessible/oversized and clearly marked unavailable
 - [x] Adapt the reference's conversational blueprint to a new topic using original transcript language; 8 tests passed and a transcript-guided 308-word script saved/reopened with source citation and 155 WPM
 - [x] Browse all saved videos as references and view original transcripts in the studio; verified 19-video library, selection, search, unavailable-transcript message and phone layout
