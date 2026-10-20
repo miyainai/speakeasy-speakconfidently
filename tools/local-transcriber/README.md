@@ -23,7 +23,22 @@ py -3.12 -m venv .venv
 
 The first transcription downloads the open-source model weights. Later runs reuse them. No GPU is required; processing uses your CPU. `base.en` is the default English model; `small.en` can improve recognition but takes more time and memory.
 
-## Transcribe one video
+## Open the easy-to-use window
+
+After setup, start the desktop window:
+
+macOS/Linux: `python app.py`
+
+Windows PowerShell: `.venv\Scripts\python.exe app.py`
+
+1. Paste a public Reel/TikTok/YouTube link **or** select a video/audio file.
+2. Click **Create spoken transcript**. The window shows downloading/listening progress. Keep it open until the full transcript appears.
+3. Review the words, then click **Copy transcript** or **Save transcript**.
+4. Paste the words into the optional **What they say** box when adding the video in Speakeasy.
+
+The window is a computer app, not a web page. Python's standard Tk window support is required (included with most python.org desktop installers; on Ubuntu/Debian install `python3-tk`). Setup still requires the one-time commands above; this is not yet a packaged one-click installer.
+
+## Transcribe one video from the terminal
 
 macOS/Linux:
 
