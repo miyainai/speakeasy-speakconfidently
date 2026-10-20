@@ -1,4 +1,5 @@
 # Speakeasy roadmap
+- [ ] Retrieve spoken transcripts on video import, transcribe accessible audio when subtitles are missing, and clearly report unavailable transcripts
 - [x] Adapt the reference's conversational blueprint to a new topic using original transcript language; 8 tests passed and a transcript-guided 308-word script saved/reopened with source citation and 155 WPM
 - [x] Browse all saved videos as references and view original transcripts in the studio; verified 19-video library, selection, search, unavailable-transcript message and phone layout
 - [x] Collect favorite videos and select their style/pace as script references; verified collection reload, selected-reference generation, saved source citation and matching recorder pace; rule tests pass
