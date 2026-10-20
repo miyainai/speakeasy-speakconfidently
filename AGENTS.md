@@ -22,3 +22,5 @@
 - Trend scraping lives in `src/lib/trends.server.ts` (Apify via connector gateway); the scheduled route under `src/routes/api/public/jobs/` refreshes the stalest topics — spreads scraping cost.
 - User-supplied TikTok links use the fetch-only `tiktok-direct.server.ts` reader before a single Apify fallback; validate every redirect and caption host to prevent arbitrary server requests.
 - Video imports use subtitle text first and `video-transcription.server.ts` for accessible-media speech-to-text; completed speech alone populates transcripts, provenance/failures live in analysis JSON, and discovery refreshes never trigger audio transcription billing.
+- The local transcription companion lives in `tools/local-transcriber` and runs independently on the user's computer; import reviewed text through the existing authenticated form rather than exposing a localhost listener or bundling Python into website hosting.
+- Pin the local companion's PyAV dependency below version 16 until faster-whisper supports its changed decoder interface; this prevents audio decoding from failing despite successful model downloads.
