@@ -77,3 +77,7 @@ python -m unittest discover -s . -p 'test_*.py'
 ```
 
 Upstream projects: https://github.com/yt-dlp/yt-dlp and https://github.com/SYSTRAN/faster-whisper.
+
+## Verification limits
+
+The transcript safety tests run independently of the speech model. Desktop window testing requires Tk support. A real Instagram-link success rate and operation on your computer still need to be checked; public-link access is not guaranteed.
