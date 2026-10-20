@@ -24,7 +24,7 @@ type Raw = {
   duration_seconds: number;
   caption: string;
   transcript: string;
-  mediaUrl?: string;
+  mediaUrl?: string | undefined;
   transcriptSource?: "subtitles" | "audio";
   transcriptWarning?: string;
 };
