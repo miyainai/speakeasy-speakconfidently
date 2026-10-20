@@ -1,4 +1,5 @@
 # Speakeasy roadmap
+- [x] Retrieve spoken transcripts on video import with accessible-audio fallback; verified the homework Reel's audio transcript persisted after reload; second Reel audio was inaccessible/oversized and clearly marked unavailable
 - [x] Adapt the reference's conversational blueprint to a new topic using original transcript language; 8 tests passed and a transcript-guided 308-word script saved/reopened with source citation and 155 WPM
 - [x] Browse all saved videos as references and view original transcripts in the studio; verified 19-video library, selection, search, unavailable-transcript message and phone layout
 - [x] Collect favorite videos and select their style/pace as script references; verified collection reload, selected-reference generation, saved source citation and matching recorder pace; rule tests pass
@@ -16,7 +17,7 @@
 - [x] New 3-question full-screen intro (lightweight 3D tilt cards) + Explorer/Deep-Diver classification
 - [x] Analytics dashboard: ranked top-100 list, last-7-days filter, style/platform breakdowns
 - [ ] One big seed scrape across all topics (run once to stock the top-100)
-- [ ] Verify transcript import end-to-end — waiting for user-provided talking-video links
+- [x] Verify transcript import end-to-end using the user's saved homework Reel; full audio-derived text, analysis and measured pace saved and read back
 - [x] Guest mode: anonymous accounts, "Save my progress" upgrade
 - [x] Redesign landing hero — replaced AI-girl image with on-brand illustration
 - [ ] Demo polish

@@ -1,5 +1,7 @@
 import { generateTextStreamed } from "@/lib/ai/gateway.server";
 import { readTikTokWithFallback } from "@/lib/tiktok-direct.server";
+import { captionText } from "@/lib/tiktok-direct.server";
+import { fetchVideoResource, transcribeVideoAudio } from "@/lib/video-transcription.server";
 
 const GATEWAY = "https://connector-gateway.lovable.dev/apify/acts";
 
@@ -22,6 +24,9 @@ type Raw = {
   duration_seconds: number;
   caption: string;
   transcript: string;
+  mediaUrl?: string | undefined;
+  transcriptSource?: "subtitles" | "audio";
+  transcriptWarning?: string;
 };
 
 function headers() {
@@ -82,15 +87,15 @@ async function mapTikTok(x: any, minDur = 0): Promise<Raw | null> {
       const link = (x.videoMeta?.subtitleLinks ?? []).find((s: any) => String(s.language).startsWith("eng")) ?? x.videoMeta?.subtitleLinks?.[0];
       if (link?.downloadLink) {
         try {
-          const r = await fetch(link.downloadLink);
-          if (r.ok) transcript = vttToText(await r.text());
+           const captions = await fetchVideoResource(link.downloadLink, 2_000_000);
+           if (captions) transcript = captionText(await captions.text());
         } catch {
           /* subtitle optional */
         }
       }
       return {
         platform: "tiktok",
-        title: String(x.text ?? "").split("\n")[0]!.slice(0, 160) || "TikTok video",
+        title: String(x.text ?? "").split("\n")[0]?.slice(0, 160) || "TikTok video",
         creator: x.authorMeta?.name ? `@${x.authorMeta.name}` : null,
         url: x.webVideoUrl,
         views: Number(x.playCount ?? 0),
@@ -98,6 +103,7 @@ async function mapTikTok(x: any, minDur = 0): Promise<Raw | null> {
         duration_seconds: Math.round(dur),
         caption: String(x.text ?? ""),
         transcript,
+        mediaUrl: x.videoMeta?.downloadAddr || x.mediaUrls?.[0],
       };
 }
 
@@ -148,7 +154,7 @@ async function scrapeInstagram(hashtag: string): Promise<Raw[]> {
 function mapInstagram(x: any): Raw {
   return {
       platform: "instagram",
-      title: String(x.caption ?? "").split("\n")[0]!.slice(0, 160) || "Instagram reel",
+      title: String(x.caption ?? "").split("\n")[0]?.slice(0, 160) || "Instagram reel",
       creator: x.ownerUsername ? `@${x.ownerUsername}` : null,
       url: x.url,
       views: Number(x.videoPlayCount ?? x.videoViewCount ?? 0),
@@ -156,6 +162,7 @@ function mapInstagram(x: any): Raw {
       duration_seconds: Math.round(Number(x.videoDuration ?? 0)),
       caption: String(x.caption ?? ""),
       transcript: "",
+      mediaUrl: typeof x.videoUrl === "string" ? x.videoUrl : undefined,
   };
 }
 
@@ -163,7 +170,7 @@ function mapInstagram(x: any): Raw {
 export async function scrapeOne(platform: string, url: string): Promise<Raw | null> {
   if (platform === "tiktok") {
     return readTikTokWithFallback(url, async () => {
-      const [x] = await runActor("clockworks~tiktok-scraper", { postURLs: [url], shouldDownloadSubtitles: true, resultsPerPage: 1 }, true);
+      const [x] = await runActor("clockworks~tiktok-scraper", { postURLs: [url], shouldDownloadSubtitles: true, shouldDownloadVideos: true, resultsPerPage: 1 }, true);
       return x ? await mapTikTok(x) : null;
     });
   }
@@ -180,6 +187,17 @@ export async function scrapeOne(platform: string, url: string): Promise<Raw | nu
     console.error("scrapeOne failed", e);
   }
   return null;
+}
+
+/** Import-only audio fallback: discovery refreshes do not trigger audio billing. */
+export async function retrieveSpokenTranscript(video: Raw): Promise<Raw> {
+  if (video.transcript.trim()) return { ...video, transcriptSource: "subtitles" };
+  if (!video.mediaUrl) return { ...video, transcriptWarning: "The spoken transcript could not be retrieved: no subtitles or accessible video audio were available." };
+  try {
+    return { ...video, transcript: await transcribeVideoAudio(video.mediaUrl), transcriptSource: "audio" };
+  } catch (error) {
+    return { ...video, transcriptWarning: error instanceof Error ? error.message : "The spoken transcript could not be retrieved." };
+  }
 }
 
 type Analysis = {
@@ -200,10 +218,11 @@ export async function analyzeVideos(videos: Raw[], category: string, focus?: str
   const instructions = `You analyse short-form talking-to-camera videos for creators learning to speak confidently.
 For each video, using its transcript (if any), caption, duration and stats, return ONLY a JSON array (no markdown) of objects:
 {"index": number, "talking": boolean (true only if it is likely one person talking to camera AND in English — set false for Spanish, Portuguese or any non-English caption/transcript), "style": one of "storytime"|"list"|"hot take"|"tutorial", "hook": string (what the first ~3 seconds do), "structure": string[] (3-6 beats), "wpm": number|null (words in transcript / minutes; null if no transcript), "breaks": string (pauses & rhythm), "phrasing": string (how it's written), "effects": string[] (likely on-screen emojis, text, cuts, sound — infer from caption/format), "why": string (why it performed)}.
-Be concrete and quote short phrases from the transcript when available.`;
+Be concrete and quote short phrases from the transcript when available. A creator caption is NOT spoken words.
+When the transcript is absent, set wpm to null, and state that hooks, structure, pauses and phrasing cannot be verified from speech. Never invent quotes or treat the caption as a spoken script.`;
   const prompt = `Category: ${category}\n${focus ? `The creator especially wants to learn: ${focus}\nAddress this directly in "why".\n` : ""}\n` +
     videos
-      .map((v, i) => `#${i} [${v.platform}] ${v.duration_seconds}s, ${v.views} views, ${v.likes} likes\nCaption: ${v.caption.slice(0, 400)}\nTranscript: ${v.transcript.slice(0, 2500) || "(none)"}`)
+      .map((v, i) => `#${i} [${v.platform}] ${v.duration_seconds}s, ${v.views} views, ${v.likes} likes\nCreator caption (not speech): ${v.caption.slice(0, 400)}\nFull spoken transcript: ${v.transcript || "(unavailable — do not infer speech)"}`)
       .join("\n\n");
   const text = await generateTextStreamed(instructions, prompt);
   try {

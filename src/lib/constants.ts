@@ -51,6 +51,8 @@ export type VideoAnalysis = {
   effects?: string[];
   why?: string;
   note?: string;
+  transcript_source?: "subtitles" | "audio" | "user" | "unavailable";
+  transcript_warning?: string;
 };
 
 export type EditCue = { time: string; cue: string; prompt: string };

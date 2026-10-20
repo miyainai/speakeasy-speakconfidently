@@ -2,6 +2,7 @@
 export type TikTokDetails = {
   platform: string; title: string; creator: string | null; url: string;
   views: number; likes: number; duration_seconds: number; caption: string; transcript: string;
+  mediaUrl?: string | undefined;
 };
 
 type Obj = Record<string, unknown>;
@@ -50,7 +51,7 @@ export function parseTikTokPage(html: string, url: string): { video: TikTokDetai
       const subtitle = subtitles.find(s => text(s["LanguageCodeName"]).startsWith("eng")) ?? subtitles[0];
       return {
         video: { platform: "tiktok", title: caption.split("\n")[0]?.slice(0, 160) || "TikTok video", creator: text(author["uniqueId"]) ? `@${text(author["uniqueId"])}` : null,
-          url, views: number(stats["playCount"]), likes: number(stats["diggCount"]), duration_seconds: Math.round(number(video["duration"])), caption, transcript: "" },
+          url, views: number(stats["playCount"]), likes: number(stats["diggCount"]), duration_seconds: Math.round(number(video["duration"])), caption, transcript: "", mediaUrl: text(video["downloadAddr"]) || text(video["playAddr"]) },
         subtitleUrl: text(subtitle?.["Url"]),
       };
     } catch { /* Unreadable page state: try the other public format. */ }
@@ -104,7 +105,8 @@ export async function readTikTokDirect(url: string, fetcher: typeof fetch = fetc
 export async function readTikTokWithFallback(url: string, fallback: () => Promise<TikTokDetails | null>, fetcher: typeof fetch = fetch) {
   const direct = await readTikTokDirect(url, fetcher);
   if (direct?.transcript && direct.duration_seconds > 0) return direct;
-  const scraped = await fallback();
+  let scraped: TikTokDetails | null;
+  try { scraped = await fallback(); } catch { return direct; }
   if (!scraped) return direct;
-  return { ...scraped, transcript: scraped.transcript || direct?.transcript || "" };
+  return { ...scraped, transcript: scraped.transcript || direct?.transcript || "", mediaUrl: scraped.mediaUrl || direct?.mediaUrl };
 }
