@@ -29,6 +29,12 @@ describe("Direct TikTok imports", () => {
     await readTikTokWithFallback(url, fallback, vi.fn().mockResolvedValue(new Response("blocked", { status: 403 })));
     expect(fallback).toHaveBeenCalledTimes(1);
   });
+  it("retains accessible direct video audio when the scraper fails", async () => {
+    const page = html(false).replace('"duration":120', '"downloadAddr":"https://v16.tiktokcdn.com/video.mp4","duration":120');
+    const result = await readTikTokWithFallback(url, vi.fn().mockRejectedValue(new Error("blocked")), vi.fn().mockResolvedValue(new Response(page)));
+    expect(result?.mediaUrl).toBe("https://v16.tiktokcdn.com/video.mp4");
+    expect(result?.transcript).toBe("");
+  });
   it("does not fetch redirects outside TikTok", async () => {
     const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { location: "https://localhost/private" } }));
     await readTikTokWithFallback(url, vi.fn().mockResolvedValue(null), fetcher);

@@ -186,6 +186,7 @@ function Dashboard() {
               </div>
               <h3 className="mt-3 text-lg font-bold leading-snug"><Button variant="ghost" onClick={() => setOpen(v)} className="h-auto w-full justify-start whitespace-normal p-0 text-left text-lg font-bold leading-snug">{v.title}</Button></h3>
               <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">🎣 {a.hook}</p>
+              {v.source === "imported" && <p className="mt-2 text-xs font-medium text-muted-foreground">{v.transcript?.trim() ? "Spoken transcript available" : "Spoken transcript unavailable"}</p>}
               <div className="mt-4 flex flex-wrap gap-x-4 gap-y-2 text-sm text-muted-foreground">
                 <span className="flex items-center gap-1"><Eye className="h-4 w-4" />{formatCount(v.views)}</span>
                 <span className="flex items-center gap-1"><Heart className="h-4 w-4" />{formatCount(v.likes)}</span>
@@ -256,13 +257,16 @@ function Breakdown({ v }: { v: Video }) {
       {showScript ? (
         <section aria-label="Full video script" className="space-y-3 text-sm">
           <div className="flex items-center justify-between gap-3">
-            <h3 className="font-semibold">Full script</h3>
+            <h3 className="font-semibold">Spoken transcript</h3>
             {transcript && <Button variant="ghost" size="sm" onClick={copyScript}><Copy /> Copy script</Button>}
           </div>
           {transcript ? (
-            <p className="select-text whitespace-pre-wrap break-words leading-relaxed">{transcript}</p>
+            <div className="space-y-2">
+              {a.transcript_source && <p className="text-xs text-muted-foreground">{a.transcript_source === "audio" ? "Transcribed from video audio · may contain recognition errors" : a.transcript_source === "user" ? "Provided by you" : "Retrieved from spoken subtitles"}</p>}
+              <p className="select-text whitespace-pre-wrap break-words leading-relaxed">{transcript}</p>
+            </div>
           ) : (
-            <p className="text-muted-foreground">A full transcript isn't available for this video. {v.caption ? "Only the creator's caption was retrieved, not the spoken script." : "The spoken script wasn't retrieved."}</p>
+            <p className="text-muted-foreground">{a.transcript_warning || "A spoken transcript isn't available for this video. The creator's caption is not the spoken script."}</p>
           )}
         </section>
       ) : <div className="space-y-4 text-sm">
@@ -270,7 +274,7 @@ function Breakdown({ v }: { v: Video }) {
         <Row t="🧱 Structure">
           <ol className="list-decimal space-y-0.5 pl-5">{a.structure?.map((s) => <li key={s}>{s}</li>)}</ol>
         </Row>
-        <Row t="⏱ Pace">{a.wpm} words per minute</Row>
+        <Row t="⏱ Pace">{transcript && a.wpm ? `${a.wpm} words per minute` : "Unavailable without a spoken transcript"}</Row>
         <Row t="⏸ Breaks & pauses">{a.breaks}</Row>
         <Row t="🗣 How it's written">{a.phrasing}</Row>
         <Row t="🎬 On-screen effects">

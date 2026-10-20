@@ -31,9 +31,10 @@ export function ImportVideoDialog({ open, onOpenChange, category, onAdded }: { o
     e.preventDefault();
     setBusy(true);
     try {
-      await run({ data: { url, category, platform, title, transcript, note, views: num(views), likes: num(likes), durationSeconds: num(duration) } });
+      const result = await run({ data: { url, category, platform, title, transcript, note, views: num(views), likes: num(likes), durationSeconds: num(duration) } });
       await qc.invalidateQueries({ queryKey: ["trends"] });
-      toast.success(`Video saved to ${categoryLabel(category)}`);
+      if (result.hasTranscript) toast.success(`Video and spoken transcript saved to ${categoryLabel(category)}`);
+      else toast.warning(result.transcriptWarning || "Video saved without a spoken transcript.", { duration: 10000 });
       onOpenChange(false);
       onAdded?.(url);
       setUrl(""); setTitle(""); setTranscript(""); setNote(""); setViews(""); setLikes(""); setDuration("");
@@ -52,16 +53,15 @@ export function ImportVideoDialog({ open, onOpenChange, category, onAdded }: { o
         <form onSubmit={submit} className="space-y-3">
           <div className="flex flex-wrap gap-2">
             {(Object.keys(PLATFORMS) as Platform[]).map((p) => (
-              <button type="button" key={p} onClick={() => setPlatform(p)}
+              <Button variant="outline" size="sm" type="button" key={p} onClick={() => setPlatform(p)}
                 className={cn("rounded-full border px-3 py-1 text-sm", platform === p ? "border-ink bg-ink text-ink-foreground" : "bg-background")}>
                 {PLATFORMS[p]?.label}
-              </button>
+              </Button>
             ))}
           </div>
           <Input required type="url" inputMode="url" autoCapitalize="none" aria-label="Video link" placeholder="Link to the video" value={url} onChange={(e) => setUrl(e.target.value)} />
           <p className="text-xs text-muted-foreground">
-            We'll try to grab the title, views, likes and script from the link. If we can't read it, just paste what
-            they say below — the analysis still works.
+            We'll retrieve spoken subtitles or transcribe accessible video audio, plus available title and stats. If the audio is blocked, we'll clearly mark the transcript as unavailable—not use the caption as speech.
           </p>
           <Textarea rows={3} placeholder="What do you want to learn from this one? (optional) e.g. how she opens, her pauses" value={note} onChange={(e) => setNote(e.target.value)} />
           <details className="rounded-2xl border p-3 text-sm">
@@ -77,7 +77,7 @@ export function ImportVideoDialog({ open, onOpenChange, category, onAdded }: { o
             </div>
           </details>
           <Button type="submit" disabled={busy} className="w-full">
-            {busy ? <><Loader2 className="animate-spin" /> Fetching & analysing…</> : "Analyse & add"}
+            {busy ? <><Loader2 className="animate-spin" /> Retrieving transcript & analysing…</> : "Analyse & add"}
           </Button>
         </form>
       </DialogContent>

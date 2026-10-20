@@ -29,8 +29,9 @@ export const importVideo = createServerFn({ method: "POST" })
       .parse(d),
   )
   .handler(async ({ data, context }) => {
-    const { analyzeVideos, scrapeOne } = await import("@/lib/trends.server");
-    const scraped = await scrapeOne(data.platform, data.url);
+    const { analyzeVideos, scrapeOne, retrieveSpokenTranscript } = await import("@/lib/trends.server");
+    const details = await scrapeOne(data.platform, data.url);
+    const scraped = details && !data.transcript.trim() ? await retrieveSpokenTranscript(details) : details;
     const v = {
       platform: data.platform,
       title: data.title || scraped?.title || "",
@@ -45,7 +46,7 @@ export const importVideo = createServerFn({ method: "POST" })
     if (!v.title && !v.caption && !v.transcript) {
       throw new Error("We couldn't read this video automatically. Please add a title or paste what they say.");
     }
-    if (!v.title) v.title = (v.caption || v.transcript).split("\n")[0]!.slice(0, 160);
+    if (!v.title) v.title = (v.caption || v.transcript).split("\n")[0]?.slice(0, 160) || "Saved video";
     const [a] = await analyzeVideos([v], data.category, data.note || undefined);
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { error } = await supabaseAdmin.from("trend_videos").upsert(
@@ -63,10 +64,15 @@ export const importVideo = createServerFn({ method: "POST" })
         caption: v.caption || null,
         transcript: v.transcript || null,
         added_by: context.userId,
-        analysis: a ? { hook: a.hook, structure: a.structure, wpm: a.wpm ?? undefined, breaks: a.breaks, phrasing: a.phrasing, effects: a.effects, why: a.why, ...(data.note ? { note: data.note } : {}) } : {},
+        analysis: {
+          ...(a ? { hook: a.hook, structure: a.structure, wpm: v.transcript ? a.wpm ?? undefined : undefined, breaks: a.breaks, phrasing: a.phrasing, effects: a.effects, why: a.why } : {}),
+          ...(data.note ? { note: data.note } : {}),
+          transcript_source: data.transcript.trim() ? "user" : scraped?.transcriptSource ?? "unavailable",
+          ...(!v.transcript ? { transcript_warning: scraped?.transcriptWarning || "No spoken transcript was retrieved. The caption is not the spoken script." } : {}),
+        },
       },
       { onConflict: "url" },
     );
     if (error) throw new Error(error.message);
-    return { ok: true, autoFilled: !!scraped };
+    return { ok: true, autoFilled: !!scraped, hasTranscript: !!v.transcript.trim(), transcriptWarning: !v.transcript.trim() ? scraped?.transcriptWarning || "The spoken transcript couldn't be retrieved. Only the link and available details were saved." : null };
   });
