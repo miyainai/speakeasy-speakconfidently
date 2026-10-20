@@ -2,7 +2,7 @@
 export type TikTokDetails = {
   platform: string; title: string; creator: string | null; url: string;
   views: number; likes: number; duration_seconds: number; caption: string; transcript: string;
-  mediaUrl?: string;
+  mediaUrl?: string | undefined;
 };
 
 type Obj = Record<string, unknown>;
