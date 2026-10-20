@@ -87,7 +87,8 @@ export async function transcribeVideoAudio(url: string) {
   });
   if (!response.ok) {
     // Terminal failures are not retried or replaced with another model.
-    throw new Error(`Audio transcription unavailable (${response.status}); the video link can still be saved without a transcript.`);
+    const body = await response.json().catch(() => null) as { message?: string; error?: { message?: string } } | null;
+    throw new Error(body?.message || body?.error?.message || `Audio transcription unavailable (${response.status}); the video link can still be saved without a transcript.`);
   }
   return readTranscriptStream(response);
 }
