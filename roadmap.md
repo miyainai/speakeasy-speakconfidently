@@ -1,4 +1,5 @@
 # Speakeasy roadmap
+- [ ] Create a LinkedIn recap and branded annotated showcase slides, not plain screenshots
 - [x] Add a computer-run open-source downloader/transcriber without per-transcript fees; setup guide, 5 safety tests and a full real-audio sample transcription verified
 - [x] Add a choose-video desktop window with progress, transcript copying and plain-language instructions
 - [ ] Verify the desktop window and a real Reel on the user's computer (requires their local setup; this sandbox lacks Tk window support)
