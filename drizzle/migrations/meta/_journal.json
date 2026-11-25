@@ -43,6 +43,13 @@
       "when": 1792341959920,
       "tag": "0005_create_video_collections",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1795624591896,
+      "tag": "0006_scope_trend_read_policies",
+      "breakpoints": true
     }
   ]
 }
